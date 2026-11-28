@@ -1112,3 +1112,6 @@ Ivan 問「撰寫 WIKI 時經常出現權限與缺欄位問題，未來能不能
 ## [2026-11-25 21:00:33] lint | 0 dir_perm_fixed, 8 file_perm_fixed, 0 group_fixed | 133 stale_pages
 ## [2026-11-26 21:00:34] lint | 0 dir_perm_fixed, 6 file_perm_fixed, 0 group_fixed | 133 stale_pages
 ## [2026-11-27 21:00:32] lint | 0 dir_perm_fixed, 6 file_perm_fixed, 0 group_fixed | 133 stale_pages
+## [2026-11-28 15:24:50] lint | 0 dir_perm_fixed, 6 file_perm_fixed, 0 group_fixed | 133 stale_pages
+## [2026-11-28 16:32:18] lint | 132 stale_pages
+## [2026-11-28 21:00:12] lint | 132 stale_pages
