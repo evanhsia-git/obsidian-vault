@@ -279,6 +279,40 @@ flowchart TD
 
 ---
 
-*建立：2026-07-15 — 初版 React DAV；同日決議轉 Web Components 路線，重寫本文件。分支：`backup/static-2026-07-15` + `dev/web-components`。*  
-*完成：2026-07-17 — 全站 7 頁 WC 遷移上線，GitHub Pages 部署成功。*  
-*同步更新：`README.md`、`mklab-stock-schema.md`、Obsidian Vault 對應文件。*
+## Handoff：Phase 8A/8B 資料稽核與回補（2026-11-29）
+
+### 已完成（commits 全部已 push、Actions 全綠）
+
+- **Phase 8A**（f03c8d82 系）：11-20/11-27 快照＋K 緿回補（2,662 筆＋2,656 根）、stocks.json 現值同步（market_cap 用 QA 公式 close×shares 重算 543 檔）、backfill_history.py 安全合併＋現值同步
+- **Phase 8B**（330c7df9＋3523494c＋35f67abc）：快照標的完整率六指標、K 緿官方成交證據分離、統一稽核整合（retry-or-report job）、^TWIIE/^TWIIF 官方回補（BFIAMU）、美股一年 K 651 檔（162,034 根/17.6MB）＋fetch_us_kline.py 納入日終班
+
+### 關鍵結論（不會再變）
+
+1. **K 緿實質覆蓋率 100%**：missing 27,502 全數＝官方未成交日（例行情快照 close=null 或無行＝MI_INDEX 官方不列），真缺＝0——MIDDLE/TAIL 無需回補，3,380 請求估算作廢
+2. **快照標的完整率平均 93.17%**：缺口主體＝B 尾等低流動性檔的無成交日（正常）；11-27 缺 122 檔＝ETF 118＋unknown 4（STOCK_DAY 無 B 尾月表＝回補來源涵蓋缺口）
+3. K 緿覆蓋率 93.85% 的語意＝「有成交的交易日全部有 K 棒」
+
+### 關鍵教訓（下次必讀）
+
+- TWSE MI_INDEX 新版回應結構是 `tables[]`（非 data5/data3）——歷史日全市場一次請求可行（42,627 列）
+- TWSE STOCK_DAY 的 date 參數必須 8 碼 YYYYMM01——6 碼會靜默回「最近月」
+- 「有成交」的判定用快照 close 非 null（volume>0 但 close=null 仍是未成交日）
+- 快照不得加非 schema 頂層欄位（會誤觸發 v2.2 公司行為掃描）；回補證據存 digest
+
+### 剩餘缺口（需外部條件，gaps.json 追蹤中）
+
+| 缺口 | 阻塞原因 |
+|---|---|
+| 兆豐投信 NAV 9 檔 | 發行商官網 VPS 不可達（DNS/404）→ 需家用 IP 管線 |
+| 三大金控財報（2881/2882/2887） | MOPS t163sb05 TYPEK=fin 無資料，金融業彙總表端點待定位（或 XBRL 路徑） |
+| ETF 持股/費率 3 檔（00419A/00420A/009833） | 同家用 IP 限制 |
+| 00878 權重 1700%、15 天 ETF 快照根因 | 待國泰投信官網原始對照 |
+| EDGAR 2 檔（KVUE/WBD） | 併購中/型態特殊 |
+
+### 待批准清單
+
+①美股 651 檔已執行（增量維護已自動化）②兆豐 NAV 家用 IP 管線（待 Ivan 環境）③金控財報 XBRL 路徑探索 ④快照標的完整率納入前端統計頁（coverage.json 已就緒，前端讀取待做）
+
+---
+
+*Phase 8A/8B handoff：2026-11-29 — 由 Hermes Agent 完成，稽核報告存 /tmp/db-audit/（phase-8a-final-report-20261128.md、phase-8b-final-report-20261129.md）。*
