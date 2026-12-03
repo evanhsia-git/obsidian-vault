@@ -316,3 +316,37 @@ flowchart TD
 ---
 
 *Phase 8A/8B handoff：2026-11-29 — 由 Hermes Agent 完成，稽核報告存 /tmp/db-audit/（phase-8a-final-report-20261128.md、phase-8b-final-report-20261129.md）。*
+---
+
+## Phase 3B（JSON 年度價格資料庫）Handoff — 2026-12-02
+
+### 已完成（時間線）
+- **2026-11-30**：PR #6 合併（影子測試工具 5 檔）→ PR #7（3B 資料遷移上線：data/prices 18 檔 592,112 列＋manifest 18 entries 全 provisional）
+- **2026-12-01~02**：PR #8/#9/#10（hotfix＋匯出標準化）
+- **2026-12-02**：PR #11 合併（merge commit `a993cd22`，3 commits 保留：`2b44ff91` OHLC QA 防護／`60b8b32b` 009828 定稿修復／`4e090f1a` P3 max 修正）。main=`234341c1`（本機已同步）
+- **2026-12-02 稽核**：PHASE_3B_POST_MERGE_DATABASE_HEALTH_AUDIT（WARN）、PHASE_3B_2B_2_OHLC_QUALITY_ASSESSMENT（WARN）、PR #11 兩輪審查（PASS）——報告存 /tmp/audit3b/
+- **2026-12-02 修復**：009828@2026-11-24 close 6.25→8.05（TWSE STOCK_DAY 定稿實證；kline+prices+manifest+provenance_tw.jsonl；bot 班後已確認存活）
+- **2026-12-02 清理**：遠端 7 個已合併分支刪除（保留 backup-2026-11-30、restore-a3a911d 備援）；本地 backup 目錄 /root/backup-3b-line-20261202/（3B 線 bundle）＋tag `local-3b-line` 保留
+
+### 進行中
+- **2026-12-03~2026-12-09**：5 交易日影子觀察（daily-update 排程班累計；QA 契約 73 含年度 JSON OHLC 檢查已上線；每日比對 macro/micro/allzero 計數——基準 macro=3[006201×2/WBD] micro=57 allzero=6）
+
+### 影子期滿後（約 2026-12-09）
+- **3B-2B-5 正式寫入啟用評估**——前置：①append_prices 冪等確認（009828 的 8.05 不得被每日快照再覆寫）②抓取端「快照未定稿」防護（STOCK_DAY_ALL delta 檢查或改抓定稿 API）③3 項 UNKNOWN 定性
+
+### 不阻擋、並行（日期入列）
+- 006201 2016/2017-11-22 除息口徑：查元大投信歷史除息記錄（待家用 IP/人工）
+- 1341/2254 全 0：查 TWSE 2026-07-13 停牌公告
+- etf-fees.csv 323 筆 conflict 釐清（MoneyDJ vs AUM 階梯）
+- ETF_ISSUER_MISSING 364 筆發行商補齊
+- indices macro 20D 恢復確認（修復已上線，等 indices 班）
+- 57 筆微小超界逐筆根因（機制推定自 009828，低風險）
+
+### 清理類（待批准）
+- 本地舊分支 backup-main-pre-push、backup/pre-zip-1105、export-standardize、hotfix-1130
+- 本地備份目錄保留期限（建議至少到 3B-2B-5 正式寫入上線）
+
+### 關鍵參照
+- checksum 基線：/tmp/audit3b/checksum_baseline.json（1,471 檔）；009828 修復前備份：/tmp/audit3b/backup_009828/
+- QA 檢查名：年度 JSON OHLC 邏輯（prices/，≥1% 偏差 WARNING）——契約 73
+- 影子 QA 規則：qa_gate.py scan_prices_ohlc（五項獨立取 max，P3 已修）
