@@ -1120,3 +1120,13 @@ Ivan 問「撰寫 WIKI 時經常出現權限與缺欄位問題，未來能不能
 ## [2026-12-01 21:00:12] lint | 0 dir_perm_fixed, 6 file_perm_fixed, 0 group_fixed | 1 large_pages | 132 stale_pages
 ## [2026-12-02 21:00:11] lint | 0 dir_perm_fixed, 6 file_perm_fixed, 0 group_fixed | 1 large_pages | 132 stale_pages
 ## [2026-12-03 21:00:08] lint | 0 dir_perm_fixed, 6 file_perm_fixed, 0 group_fixed | 1 large_pages | 132 stale_pages
+
+## 2026-12-04 市場資料來源：街口/華南永昌/摩根持股來源調查完成
+
+- 更新 `resources/market-data-sources.md`：摩根列 🧪→✅（PR #36 parser 修復，00989A 63 筆/00401A 55 筆復活）；華南永昌 🔴→🟡（hnfunds.com.tw 官網確認、009808 頁渲染成功、官方聲明每日公告投資組合、資產配置 tab 待深挖）；街口 🟡 補 00693U etf-info/34 資料內容實錘（資產配置/期貨部位 487 口/PCF 日期選擇器/每日淨值）
+- 雙寫入：repo `mklab-stock/docs/TAIWAN_OFFICIAL_DATA_SOURCES.md`（台股官方資料來源與 API 整理，含成功/未成功全記錄、法人釐清、整合建議）
+- 調查全程唯讀 GET、API 端點皆來自頁面實際請求觀察、未執行 POST、未繞過 token/登入
+
+- 2026-12-04 16:45 [導航留痕] type=mklab 任務：導航機制建置測試；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+- 2026-12-04 17:00 [導航機制] wiki_navigate.py 上線（--type mklab/etf/general＋STALE 警告＋log 留痕）＋market-data-sources/dev.md 加 last_verified＋obsidian-wiki v5.1（任務型導航寫入 Startup Navigation，schema/policy 路徑修正為小寫）——Ivan 指示全執行 A~E
+## [2026-12-04 21:00:21] lint | 0 dir_perm_fixed, 9 file_perm_fixed, 0 group_fixed | 2 invalid_type | 1 large_pages | 132 stale_pages

@@ -350,3 +350,32 @@ flowchart TD
 - checksum 基線：/tmp/audit3b/checksum_baseline.json（1,471 檔）；009828 修復前備份：/tmp/audit3b/backup_009828/
 - QA 檢查名：年度 JSON OHLC 邏輯（prices/，≥1% 偏差 WARNING）——契約 73
 - 影子 QA 規則：qa_gate.py scan_prices_ohlc（五項獨立取 max，P3 已修）
+
+---
+
+## Phase 3B-2B Handoff（2026-12-04，main=56fe5761）
+
+> 全文細節見 repo `docs/TAIWAN_OFFICIAL_DATA_SOURCES.md`、各 PR 描述、skill mklab-stock-db-audit/mklab-stock-json-db。本節為 wiki 層摘要（既有 12-02 影子期內容已被以下進展取代）。
+
+### 已合併 PR（11-12~12-04 全景）
+#24/#25（華南永昌+貝萊德/摩根人工採集入庫）、#31→#32（六檔 U 尾收錄+驗收 0 差異）、#33（corrections_tw 2,659 行恢復+holdings 日期品質+stocks.json 費率 1,072）、#34（TW append_prices 影子轉正＋12-04 補 1,322 筆冪等＋prices 年度檔 QA contract）、#35（p3b2a mock 日期固定化：kline 截斷 2026-09-30＋結果檔隔離 MOCK——15/15+11/12，唯一 FAIL=j 項 us 斷言待 US append）、#36（JPMorgan parser 修復：權重「4.41%」字串→to_num None 全列丟棄＋日期只查表頭前一列；00989A 63 筆@12-03、00401A 55 筆@12-04 復活）、#37（US append_prices 影子轉正＋歷史回補 2,580 筆/5 交易日/648 檔/EA 納入＋adj_close 保護：OHLCV 前六欄更新、既有 adj_close 保留、漂移記 corrections_us.jsonl mode=adj_close_drift 去重＋稽核檔損壞 fail-closed 4b 段＋PIPESTATUS 退出碼修正）。#26 驗證後關閉（核心已在 main）。
+
+### 資料現況
+- TW prices/tw/2026：438,934 same（12-04 冪等實證）；US prices/us/2026：149,825 records（回補後、652 檔 EA 納入、manifest date_to=12-03）
+- corrections_tw.jsonl：2,659 行 SHA 0399dc13（版控 data/tmp/prices_audit/）；corrections_us.jsonl：81 行（80 adj_close_drift＋1 history_correction SNDK）
+- 2,659 筆歷史修正多次驗證存活（偏離 0）
+
+### 首戰驗收點（排程自然發生，不重跑）
+- 12-05 06:30 台北早班：US 正式寫入首次實戰（12-04 收盤行情應 added≈646、冪等、coverage ok、corrections_us 去重行數不膨脹）
+- 12-07 晚班：TW 正式寫入首次實戰（驗收清單在 docs/TAIWAN_OFFICIAL_DATA_SOURCES.md 同日交付）
+
+### 持股缺口新線索（00693U/00763U/009808）
+- 街口投信 jkoam.com（00693U=etf-info/34）：資產配置+期貨部位+PCF（tab=6 日期選擇器）DOM 實錘；API 全 POST 型（GET 405 未執行）；00763U 商品頁 id 待定位
+- 華南永昌 hnfunds.com.tw（009808）：頁面渲染成功、官方聲明每日公告投資組合；WEB_API 需 SysLogin token（不仿造）；資產配置 tab DOM 待深挖
+- 擷取路線：VPS headless 瀏覽器渲染＋DOM 解析（不需家用 IP）——整合方案待 Ivan 確認後執行
+- 詳見 wiki resources/market-data-sources.md（12-04 更新）＋repo docs/TAIWAN_OFFICIAL_DATA_SOURCES.md
+
+### 暫緩/待決
+- adj_close 前端標示（prices 停舊基準的既知風險）
+- SITCA 明細 postback（現行規範禁止 POST）
+- Holdings tracking 自然失敗觀察（failed_symbols 全 None，不刻意製造）

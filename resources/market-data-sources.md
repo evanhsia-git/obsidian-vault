@@ -6,8 +6,8 @@ type: resource
 status: active
 tags: [api, data, etf, finance]
 created: 2026-11-03
-updated: 2026-11-23
-sources: ["https://openapi.twse.com.tw/v1/swagger.json", "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_9_0.html", "https://www.sec.gov/search-filings/edgar-application-programming-interfaces", "https://tickerinside.com/", "https://openapi.taifex.com.tw/swagger.json", "https://openapi-t.tdcc.com.tw/swagger-ui/index.html"]
+updated: 2026-12-04
+sources: ["https://openapi.twse.com.tw/v1/swagger.json", "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_9_0.html", "https://www.sec.gov/search-filings/edgar-application-programming-interfaces", "https://tickerinside.com/", "https://openapi.taifex.com.tw/swagger.json", "https://openapi-t.tdcc.com.tw/swagger-ui/index.html", "https://www.jkoam.com/", "https://www.hnfunds.com.tw/", "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009808", "https://www.sitca.org.tw/ROC/SITCA_ETF/etf_statement2.aspx?txtR1=0&txtYM=202605"]
 related: ["resources/twse-openapi-full.md", "resources/twse-openapi-endpoints.md"]
 ---
 
@@ -150,7 +150,7 @@ mklab-stock（GitHub-Native 股市儀表板）使用的全部資料來源與自�
 | 永豐 | 13 | 1 | — | 12 | — | ✅（A 尾） |
 | 聯博 | 3 | 1 | — | 2 | — | ✅（A 尾） |
 | 玉山 | 5 | 1 | — | 4 | — | ✅（A 尾） |
-| 摩根 | 2 | — | — | 2 | — | 🧪 已實作，11-22 起端點 404（每日重試） |
+| 摩根 | 2 | — | — | 2 | — | ✅ **已修復**（PR #36，2026-12-04：權重「4.41%」字串→to_num None 導致全列丟棄＋日期只查表頭前一列；修後 00989A 63 筆@12-03、00401A 55 筆@12-04 實測復活。舊「端點 404」為公告日參數時點問題，非永久故障） |
 | 兆豐 | 10 | — | — | 10 | — | 🧪 已實作，資料中心 IP 403 |
 | 聯邦 | 2 | **2** | — | — | — | ✅ **已整合**（USITC PCF，2026-11-24 上線，含期貨分離） |
 | 大華銀 | 6 | **6** | — | — | — | ✅ **已整合**（UOBAM PCF，2026-11-23 上線，自訂 CA bundle 全憑證驗證） |
@@ -167,9 +167,9 @@ mklab-stock（GitHub-Native 股市儀表板）使用的全部資料來源與自�
 | 聯邦 ✅ | POST `usitc.com.tw/CustCenter/BuyBackList` form `{FundNo=ETF代號, sDate=YYYYMMDD}`（往回試 4 日，免登入） | 4 張表：申贖公告（淨值/受益單位）→期貨表→成分股（代號/名稱/股數/權重）。期貨**不混入持股**（語意分離）；海外代號「CHYM US」剝國別後綴（同台新）。腳本 `fetch_etf_holdings_usitc.py`、src=USITC、測試 13 項 |
 | 大華銀 🟡 | GET `uobam.com.tw/api/WebSite/pcfexcel/{基金ID}/{YYYYMMDD}`→XLSX。React 頁面下拉需 **native setter** 觸發（直接改 .value 不觸發 state）。基金ID：00918=88329556、009815=00648622、009829=00719554、00959B=00515073、00983B=00580860、00984B=00580854 | ⚠️ server 只送 leaf 缺中繼（verify error num=20/21），issuer=Chunghwa Telecom GCC R46 OV TLS CA 2025——**禁止 verify=False 進正式流程**，需自訂 CA bundle（AIA 檔伺服器 520 拒資料中心 IP、crt.sh 限流）。涵蓋率實測 98.0~99.8%（債券型 73/40/66 筆）。`fetch_etf_holdings_uobam.py` 就緒，缺 bundle 即明確退出 |
 | 富蘭克林華美 🟡 | GET `ftft.com.tw/official/api/newetf/Fund/GetFundId?FtftId={商品頁id}`→fundId（00899=1、00905=2、00961=3、00982B=5、00986B=7、009831=8）；Fund0=基本資料（含費用三欄）、Fund1=申贖、Fund4/5=指數、Fund6=檔案（說明書＋**基金月報 PDF**） | Nuxt 3 全客戶端渲染（SSR payload 空）。「匯出Excel」下載鏈路已通（實得成分股調整表 XLSX）；**月報＝官方前十大**（Upload/BasicInformation/68130-68162.pdf）可作降級層取代 CMoney top10。Fund3/List（持股權重）需 .NET PageManager 參數，body 未定位（fetch 閉包快取攔不到）→ 整合時 headless 攔 |
-| 華南永昌 🔴 | API base `/WEB_API/HN_OW_PROD`（Nuxt config 直出），需先 `Auth/SysLogin` 換 token | client id 未公開（"Wrong client id!"）——**不逆向**（誠信紅線）；瀏覽器渲染頁含完整持股＋期貨＋現金，但 requests 直連 401。新線索 newweb-pro.hnitc.com.tw **DNS 不可達**未證實。維持 CMoney |
+| 華南永昌 🔴→🟡 | API base `/WEB_API/HN_OW_PROD`（Nuxt config 直出），需先 `Auth/SysLogin` 換 token | client id 未公開（"Wrong client id!"）——**不逆向**（誠信紅線）；瀏覽器渲染頁含完整持股＋期貨＋現金，但 requests 直連 401。新線索 newweb-pro.hnitc.com.tw **DNS 不可達**未證實。**12-04 進展（Ivan 提供 hnfunds.com.tw 官網）**：009808 商品頁 `/etf/overview/009808` headless 渲染成功（515 行、每日淨值 26.91@12-03），頁面內文官方聲明「基金每日公告投資組合與即時淨值」＝資料存在；`ETF/FundDtl/009808`、`ETF/DivHis/009808/{page}/{n}` 為 GET 型但需 token（裸 GET 401——不仿造）；資產配置 tab（`div.basicTab`）點擊後仍顯示基本資料，持股明細 DOM 位置待深挖。**瀏覽器渲染路線不需 token 的部分可行，維持 CMoney 至 DOM 路線落地**。詳見 repo `docs/TAIWAN_OFFICIAL_DATA_SOURCES.md` 2.2 |
 | 貝萊德 🔴 | `blackrock.com/tw` → 403 Akamai | 二次確認（Windows 完整 UA 同擋）——資料中心 IP 全封，依紅線不繞過。維持 CMoney 或直接向投信索取 |
-| 街口 🟡 | 官網 **jkoam.com**（Ivan 2026-11-23 提供；sfund.com.tw 已 NXDOMAIN 作廢）。Angular SPA，同源 `/webapi/api/Fund/*`（GetFundDetailPage 等）；00992B→`etf-info/62`、00715L→`etf-info/39` | 檔案端點 GetFundFileLink 回 500（body 結構待解）。00715L 為**期貨槓反 ETF**：完整性標準＝期貨契約/名目曝險/保證金/現金，非股票持股數 |
+| 街口 🟡 | 官網 **jkoam.com**（Ivan 2026-11-23 提供；sfund.com.tw 已 NXDOMAIN 作廢）。Angular SPA，同源 `/webapi/api/Fund/*`（GetFundDetailPage 等）；00992B→`etf-info/62`、00715L→`etf-info/39` | 檔案端點 GetFundFileLink 回 500（body 結構待解）。00715L 為**期貨槓反 ETF**：完整性標準＝期貨契約/名目曝險/保證金/現金，非股票持股數。**12-04 進展**：**00693U→`etf-info/34`**（tab 1-6 headless 渲染成功），資料內容 DOM 實錘（@2026-12-03）：基金資產配置（淨資產 1,010,685,733、期貨名目 100.20%、保證金/存款 TWD/USD 明細）＋**期貨部位 `S_202701｜202701 黃豆期貨｜487.00 口｜100.2%`**＋申購買回清單（**tab=6 含日期選擇器＝歷史可查**）＋每日淨值 22.88。API 全 POST 型（GetFundConstituent/GetFundTradeInfo/GetFundNAVvsPrice，GET 405——未經允許不執行）。00763U 商品頁 id 待定位（ETF 總覽需 SPA 內部導航）。**瀏覽器渲染＋DOM 解析路線可行（不需家用 IP）**。詳見 repo `docs/TAIWAN_OFFICIAL_DATA_SOURCES.md` 2.1 |
 
 **資料誠信紅線（2026-11-23 Ivan 指示，永久）**：① 禁止 verify=False 進正式流程——憑證鏈不完整時補中繼組自訂 CA bundle（大華銀已照此落地：secure.globalsign.net 鏡像取 R46 中繼，bundle 存 repo skills/data/certs/uobam-bundle.pem） ② 不繞過 WAF 403／授權 401（不逆向 client id）——維持 CMoney 或直接向投信索取 ③ PCF＝申贖組合非完整持股，一律標 PCF＋涵蓋率 ④ 正式數字需獨立核對（投信公告或 TWSE 申贖檔）才標 official（TWSE ETFPCF 端點參數待探，列待辦）⑤ 域名/端點無法確認時請用戶提供，不以猜測替代
 
