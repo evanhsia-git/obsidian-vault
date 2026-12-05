@@ -1129,4 +1129,20 @@ Ivan 問「撰寫 WIKI 時經常出現權限與缺欄位問題，未來能不能
 
 - 2026-12-04 16:45 [導航留痕] type=mklab 任務：導航機制建置測試；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
 - 2026-12-04 17:00 [導航機制] wiki_navigate.py 上線（--type mklab/etf/general＋STALE 警告＋log 留痕）＋market-data-sources/dev.md 加 last_verified＋obsidian-wiki v5.1（任務型導航寫入 Startup Navigation，schema/policy 路徑修正為小寫）——Ivan 指示全執行 A~E
+
+## 2026-12-05 看門狗事件：12-04 資料滯後雙告警診斷＋修復（mklab-stock main=8d062c12）
+
+- 看門狗告警①TWSE 記錄 12-04>公告 12-03＝誤報（MI_INDEX 備援合法、STOCK_DAY_ALL 翻新前公告日滯後）②TPEX 118 檔卡 12-03＝真事件（12-04 14:01 早班搶跑＋同日跳過擋死補抓）
+- 修復：`673381a2` 回補 117 檔上櫃 ETF（00870B 無成交正確保留）＋1306 檔成交量定稿回寫＋append_prices 同步；`8d062c12` fetch_data 同日跳過一般化；看門狗 v3（MI_INDEX 證實 ℹ️＋TPEX 無成交豁免 ℹ️）重跑全綠 1455/1/1/1
+- 驗證：qa_gate ALLOW DEPLOY、pytest 271 passed、線上 Pages 已更新
+- 詳見 project/mklab-stock/mklab-stock-dev.md「看門狗事件」章節
 ## [2026-12-04 21:00:21] lint | 0 dir_perm_fixed, 9 file_perm_fixed, 0 group_fixed | 2 invalid_type | 1 large_pages | 132 stale_pages
+
+- 2026-12-05 02:20 [導航留痕] type=mklab 任務：看門狗 TWSE/TPEX 日期異常（12-04>公告12-03、118檔TPEX停在12-03）診斷；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-05 03:34 [導航留痕] type=etf 任務：ETF 資料庫最終補完 Phase 1 唯讀盤點（母體/覆蓋率/NAV/持股/費率/網址/coverage/gaps）；讀取頁：schema.md, policy.md, resources/market-data-sources.md, resources/etf-splits.md
+
+- 2026-12-05 05:40 [導航留痕] type=etf 任務：ETF Phase2 完成：P0 稽核動態化+0053停牌定性+00682U candidate gap｜P1 006204 277筆/JPM 55+63筆入庫｜P2 meta U6 六檔(370)｜P3 費率 11 檔(370)｜P4 網址 118/118｜branch agent-hermes-etf-phase2-20261205 commit 7b931bf5 待 Ivan 開 Draft PR；讀取頁：schema.md, policy.md, resources/market-data-sources.md, resources/etf-splits.md
+
+- 2026-12-05 09:27 [導航留痕] type=mklab 任務：Validator/QA 盤點重點寫入 wiki＋開發日誌（A＋ 方案已批准）；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+## [2026-12-05 21:00:13] lint | 0 dir_perm_fixed, 11 file_perm_fixed, 0 group_fixed | 1 large_pages | 132 stale_pages

@@ -9,7 +9,7 @@ tags:
   - web
   - architecture
 created: 2026-07-15
-updated: 2026-11-28
+updated: 2026-12-05
 ---
 
 # mklab-stock Dev（Web Components 路線）
@@ -379,3 +379,84 @@ flowchart TD
 - adj_close 前端標示（prices 停舊基準的既知風險）
 - SITCA 明細 postback（現行規範禁止 POST）
 - Holdings tracking 自然失敗觀察（failed_symbols 全 None，不刻意製造）
+
+---
+
+## 看門狗事件：12-04 資料滯後雙告警（2026-12-05 診斷＋修復，main=8d062c12）
+
+### 事件與根因
+- 看門狗（`~/.hermes/scripts/mklab_staleness_check.py`）02:30 告警兩條：
+  ①TWSE 記錄 12-04 > STOCK_DAY_ALL 公告 12-03（2330/2454/2317/2308/3711）→ **誤報（時序錯位）**
+  ②TPEX 118 檔停在 12-03 → **真事件**
+- 共同根因：12-04 14:01 早班 workflow_dispatch **搶跑**——STOCK_DAY_ALL 尚停 12-03 →
+  MI_INDEX 備援抓 12-04（成交量為盤中未定稿值、缺收盤撮合量，OHLC 正確）；
+  同時 TPEx 尚未發布 12-04 → 118 檔上櫃 ETF 以自己 Date=12-03 入庫（設計正確，不冒充日期）。
+  之後同日 run 全被「同日已抓取→跳過」擋住 → TPEx 永遠補不到、12-04 缺日。
+- 12-05 逐檔分類（TPEx 12-04 feed 實測）：**117 檔真有成交**（需回補）、**00870B 無成交**
+  （保留 12-03 才正確；11-29「118 檔全數無成交」定案不適用於本次）。
+
+### 修復（Ivan 授權方案 A）
+- `673381a2` 資料回補：117 檔 stocks.json＋history/20261204.json（1338→1455 列）＋kline 117 根；
+  volume 以 STOCK_DAY_ALL 定稿回寫 1,306 檔（**OHLC 核對零差異**，僅量未定稿）；
+  append_prices 同步 prices（117 檔＋00858 既有落差）、manifest 更新；digest/backfill-2026-12-04.json 留痕。
+  qa_gate **ALLOW DEPLOY**（Critical 0、一致性 70 項 PASS）；pytest 271 passed；stocks.json 1224.9 KB<1300。
+- `8d062c12` 治本：fetch_data.py 同日跳過**一般化**——任一來源群組 price_asof < trade_date
+  時不得跳過、重建補抓（來源定稿時冪等）。
+- 看門狗 v3：不變量 1 支援 MI_INDEX 指定日證實 → ℹ️（不再誤報 T-0 備援）；不變量 2 新增
+  TPEX「最新 feed 無成交」豁免 → ℹ️。重跑**全綠**（分布 1455/1/1/1，兩告警消除）。
+
+### 遺留
+- MI_INDEX 備援注入**盤中未定稿成交量**的日常班風險仍在（本次 2454 差 10.4%、已回寫定稿）——
+  即 3B-2B-5 前置②「快照未定稿防護」，本次為其必要性實證，建議優先排入。
+- 12-05 02:13 班 daily-update 失敗＝tw-etf-holdings 主動 ETF 採集 4 檔
+  （00419A MoneyDJ 無日期、009834/009835 BlackRock 檔數不符拒寫、00996A MEGA 403）——
+  與本事件無關，屬既知持股採集脆弱點，另行觀察。
+
+---
+
+## Validator/Schema/QA 全盤點（2026-12-05，方案 A＋ 定案）
+
+> 完整報告：MKLAB_VALIDATOR_QA_AUDIT.md（12-05 Telegram 交付）。結論：13 元件三層分防、無直接衝突；**不建統一 Engine**，走 A＋ 三個定點小修。
+
+### 主要使用的檔案（位置＝repo 相對路徑）
+
+| 檔案 | 用途 | 阻擋 |
+|---|---|---|
+| `skills/qa-gate/qa_gate.py`（1455 行） | 總閘門：執行期約 70 檢查（Data/HTML/CSS/JS/Python/JSON/CI/Visual/Links/Chart 十類） | ★ exit 1 擋推送/合併 |
+| `scripts/ci_qa_verdict.py` | 契約註冊表：expected=70／required 12 條列名／條件式 3 登記制／floor=67 漏跑即擋 | ★ |
+| `skills/data/data_rules.py`（887 行） | 共用規則庫：`validate_snapshot()` **38 條**（21 ERROR/17 WARNING） | ERROR 阻擋 |
+| `skills/data/schema_validator.py` | 自研 JSON Schema 引擎（$ref/_valid_iso） | 隨閘門 |
+| `data/schema/`（6 份） | stocks/industry/master/manifest/price/valuation | 隨閘門 |
+| `skills/data/sanitize_snapshot.py` | 確定性清洗（冪等、不猜測填值） | ✗ |
+| `scripts/database_audit.py` | coverage 23 blocks＋gaps 產生器 | 報告性 |
+| `scripts/quality_sentinel.py` | 本機看門狗（cron 22:00 台北，執行 `~/.hermes/scripts/` 副本） | 自癒前強制 QA |
+| `scripts/verify_pcf_nav.py` | PCF NAV 第二源核對（永遠 exit 0） | ✗（設計如此） |
+| `scripts/update_state.py` | due-gate 狀態機（check/record） | 分流 |
+| `skills/html-health/check_html_health.py` | 部署前 HTML 健康（qa_gate 引用） | 隨閘門 |
+| `scripts/ci_commit_push.sh` | 推送防呆（白名單 fail-closed） | ★ |
+| `scripts/lkg_manager.py` | LKG 管理（lkg-promote.yml） | 間接 |
+
+次要：`skills/data/scope_rules.py`（U 尾 allowlist＋**新鮮度門檻登記表**，單一來源）；`ci_data_freshness.py` **不存在**（清單過時）；`tmp/p3b2a_*.py`、`tmp/schema_smoke_test.py` 一次性產物（待清理）。
+
+### 呼叫關係（三層防線）＋規模
+- 寫入時自檢（fetchers、append_prices→schema_validator）→ 閘門（qa_gate→data_rules＋schema＋html_health＋ci_qa_verdict；daily-update.yml **5 處** `--gate` 阻擋）→ 獨立第二線（quality_sentinel 22:00＋hermes 看門狗 v3）→ 回歸（tests/ 22 檔）
+- JS 前端**零驗證**（單向信任後端）✓
+- 契約實際 **70 項（非 69）**：固定 67＋條件式 3（TWSE_T_MINUS_1/US_RETURNS_MISSING/[CODE] 動態名）；required 12 條列名（股票代號唯一/無髒值/OHLC/漲跌異常/meta 一致/日期/Schemas/依賴登記/大小預算/結構健康/內部連結 200）
+- data_rules 38 條：ERROR 21（CAPITAL_ZERO、NEG_EPS_PE、ETF_FEE_OFFICIAL_MISMATCH、ETF_FEE_SUM_MISMATCH、ETF_NULL_ZERO、ETF_OHLC_INCONSISTENT、TWSE_STALE…）/WARNING 17
+
+### 重複與衝突
+- 重複多為**互補多層**（寫入時→閘門→第二線→回歸），非技術債；唯一有害：新鮮度門檻分散 5 處＋sentinel 主檔/副本人工同步
+- 衝突：現無（U 尾口徑分裂已收斂至 scope_rules——單一來源制度化範本）
+
+### A＋ 方案執行狀態（12-05，✅ 全部完成，main=f545426c）
+1. ✅ sentinel 漂移**實錘**（副本落後主檔 10 天，12-04 告警修復未達看門狗）→ `scripts/sync_quality_sentinel.sh`（--check/同步）＋**已執行同步**＋Hermes cronjob `b25499d0a37a`（每日 21:55 台北，no_agent watchdog 模式：靜默＝正常、失敗告警）
+2. ✅ 門檻常數化（行為不變）：`data_rules.TWSE_T_MINUS_1_GAP_DAYS=1`、`quality_sentinel.SENTINEL_ALERT_WORKDAYS=3`、scope_rules「新鮮度門檻登記表」（五處語義各自不同，登記防漂移而非硬共享）
+3. ✅ tmp/ 清理：git rm `tmp/p3b2a_{fix,review,}tests.py`；rm `tmp/schema_smoke_test.py`＋p3b2a result json（export_*/capacity_* 屬 export 工作產物，未動）
+- 驗證：pytest 282 passed｜qa_gate ALLOW DEPLOY｜known_errors 231/231｜commit `f545426c` 已推 main
+- 原則：不動 qa_gate 阻擋語義；ETF B 方案（tw-etf-meta/data-status）直接重用 data/schema/＋validate_snapshot 模式，禁另立第二套 Validator
+
+### 遺留三項一併處理完成（2026-12-05 續）
+1. ✅ sentinel 主檔改動同步：cronjob `b25499d0a37a`（每日 21:55）＋`sync_quality_sentinel.sh` 常駐兜底，無需人工記憶
+2. ✅ **契約數考古（「69」之謎解開）**——expected_checks_total 演進鏈（git -S 實證）：
+   `69`（11-26 `0400ac43` 七檔整合為四檔）→ `72`（11-30 `14c8885a` Phase 3B 上線：+1 Manifest 統計＋+2 append_prices 語法/import）→ `73`（12-02 `2b44ff91` +1 scan_prices_ohlc 年度價格 OHLC 防護）→ `74`（12-03 `708f334e` +1 美股 ETF 價格=NAV 三層防護）→ **`70`**（12-03 深夜 `96a734ad`「normalize dynamic QA checks」——Data [CODE] 動態警告改**群組計數**，膨脹正規化為固定 67＋條件式 3；該 commit 即 ChatGPT data-quality-cleanup 工作的已合併部分）
+3. ✅ tmp/ 清理完成：`capacity_test*`、`export_browser_validate/export_node_test/export_validate`、`export_test_out/`（9 檔）共 14 個 tracked 檔 git rm＋2 個 untracked 行情班 result json——tmp 外零引用、export-standardize 已全併 main；pytest 282 passed 無副作用
