@@ -9,7 +9,7 @@ tags:
   - web
   - architecture
 created: 2026-07-15
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 
 # mklab-stock Dev（Web Components 路線）
@@ -457,6 +457,40 @@ flowchart TD
 
 ### 遺留三項一併處理完成（2026-12-05 續）
 1. ✅ sentinel 主檔改動同步：cronjob `b25499d0a37a`（每日 21:55）＋`sync_quality_sentinel.sh` 常駐兜底，無需人工記憶
+
+---
+
 2. ✅ **契約數考古（「69」之謎解開）**——expected_checks_total 演進鏈（git -S 實證）：
    `69`（11-26 `0400ac43` 七檔整合為四檔）→ `72`（11-30 `14c8885a` Phase 3B 上線：+1 Manifest 統計＋+2 append_prices 語法/import）→ `73`（12-02 `2b44ff91` +1 scan_prices_ohlc 年度價格 OHLC 防護）→ `74`（12-03 `708f334e` +1 美股 ETF 價格=NAV 三層防護）→ **`70`**（12-03 深夜 `96a734ad`「normalize dynamic QA checks」——Data [CODE] 動態警告改**群組計數**，膨脹正規化為固定 67＋條件式 3；該 commit 即 ChatGPT data-quality-cleanup 工作的已合併部分）
 3. ✅ tmp/ 清理完成：`capacity_test*`、`export_browser_validate/export_node_test/export_validate`、`export_test_out/`（9 檔）共 14 個 tracked 檔 git rm＋2 個 untracked 行情班 result json——tmp 外零引用、export-standardize 已全併 main；pytest 282 passed 無副作用
+
+---
+
+## 測試檔精簡與移植路線圖（2026-12-06 定案，Ivan 核准方向）
+
+> **設計原則（Ivan 2026-12-06 定案，永久）**：優先修補/擴充既有檔案與共用模組、共用資料，開放式設計；**核心目標＝檔案數量精簡化**——反對用大量檔案分批管理，能用最少檔數做更好的管理。新增檔案是最後手段：動手前先問「能否併入既有檔/既有規則清單」。測試/報告/腳本週期性歸檔合併（ARCHIVE.md 附錄制）。例外：data/ per-symbol 拆分是前端效能架構，不強制合併。
+> 背景：tests/ 36 檔盤點（本日）。壽命原則＝**測試壽命＝被測物壽命**，非專案壽命。
+
+### 本日已執行（commit 54db466e，main）
+- 刪 `tests/test_workflow_consolidation.py`（一次性重構驗證，0 引用，已定案）
+- 修 `test_etf_holdings_dates.py`：模組級 sys.exit 包進 main()——pytest 收集不再 INTERNALERROR（186 tests 乾淨收集）；直接執行行為不變（6/6 PASS）
+- 唯一殘留：`qa_gate.py` 引用不存在的 `tests/test_append_prices_qa.py`（殘留引用，待清）
+
+### tests/ 分級結論（36→35 檔）
+- **CI 直跑 15 檔**（qa-gate.yml L54-82 點名）——絕不可刪
+- **回歸守門 19 檔**——壽命=被測程式壽命（本週死鎖即 test_u6 抓到，價值實證）
+- **可刪 1＋該修 1**——已處理
+
+### 移植路線圖（等 B/C 遷移收尾時執行，勿提前）
+1. **同主題合併**：test_etf_* 8 檔→按新舊架構合併（etf_meta_preserve＋preservation＋meta_2026_11_15→etf-meta 測試組）
+2. **資料檢查型測試移植**：known_errors、holdings_dates、breadth 的「資料品質規則」→ 移植進 qa_gate.py 正式規則清單（或 mklab_db_quality.py）——**移植一條、刪一檔**，測試檔變薄或消失
+3. **理想終態**：tests/ 只剩純單元測試（fee 計算、保留機制、schema 合約）；資料品質檢查集中在 qa_gate（CI）＋mklab_db_quality（本地/排程）兩個正式入口
+4. **禁忌**：大規模整合有回歸風險，只在自然重構時機做（B/C 收尾、QA gate 重構）
+
+### 全專案檔案精簡盤點（2026-12-06）——✅ 第一批已執行（commit c9a7cef9）
+- 全 repo 2,816 檔；data/ 2,610（93%）＝per-symbol/per-day 架構設計（kline 1,458＋us 656＋history 327——前端增量讀取＋historyOn 任意日回測），**不動**
+- ✅ **已刪 25 檔**（逐檔 0 引用實證＋known_errors 231/231＋qa_gate passed）：根目錄 4（ETF_DATA_ISSUES/COMPLETENESS.csv、HANDOFF.md、CHANGES-us-returns）＋scripts/prune_stocks_phase2＋data/tmp/p3a 3 檔＋p3b1 2 檔（provenance；corrections_tw/us.jsonl 活檔保留）＋**docs 15 檔歸檔**（PHASE_3B_* 9＋JSON_DATABASE_* 5＋CHANGES-phase2 → 原文完整併入 ARCHIVE.md「附錄：2026-12 歸檔批次二」）
+- **下批候選（等核准）**：data/raw/*_with_holdings.csv ×2＋integrate_etf_holdings.py（硬路徑綁定，一併清）、skills/data/backfill_history.py（查 cron 後）、qa_gate.py 殘留引用 test_append_prices_qa.py 清理
+- 本地未追蹤遺物：P2_5B_IMPLEMENTATION_REPORT.md、docs/TAIWAN_OFFICIAL_DATA_SOURCES.md（未 push，處理時一併定案）
+
+---
