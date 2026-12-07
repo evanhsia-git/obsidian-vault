@@ -494,3 +494,121 @@ flowchart TD
 - 本地未追蹤遺物：P2_5B_IMPLEMENTATION_REPORT.md、docs/TAIWAN_OFFICIAL_DATA_SOURCES.md（未 push，處理時一併定案）
 
 ---
+---
+## 後續獨立任務（本 PR 不實作）
+- 預定上市日期資料串接：TWSE 公開申購/申請上市、TPEX 申請上櫃公告→預定掛牌日期欄位→PRE_LISTING 真實觸發
+
+---
+## 2026-12-07 四項剩餘工作最終執行評估（唯讀 HANDOFF，已傳 Telegram）
+- ④ MI_INDEX：證據鏈完整（wiki L392-410＋2454 差 10.4%＋fetch_data.py L626-644 掃描含「今天」無定稿判斷）——最小方案＝備援迴圈跳過今日未定稿（定稿時刻待查 TWSE 官方結算公告）
+- ② DOM：三檔 holdings 明細**已存在但 asof=None**（00693U 現值 99.93% vs 12-04 DOM 實抓 100.20% 疑過期）——任務本質＝官方化＋as_of；00693U DOM 實錘、00763U 頁面定位未完成、009808 token（不逆向）；整合點 fetch_etf_holdings_active.py L835
+- ③ fees-SSOT：吸收目標＝build_tw_etf_b.py L119-125（21 檔 partial 回升 verified）；41 verified 組件就緒；fund.legacy=0（fallback 未觸發）；**status 升級語義待 Ivan 核准**；必須在 C 切換前
+- ① tests：origin/main 35 檔，CI 點名 13 檔——**17 檔 py 無 CI 覆蓋**（僅本機）；路線＝先納入 CI（只加不減）→B/C 收尾時合併 etf_* 10 檔→規則移植 qa_gate（expected_checks_total=70 考古）；qa_gate.py L546 殘留引用仍待清
+- 跨項：origin/main 013638bb（#48 已合併）；watchdog 觀察期至 ~12-14；4 個已合併任務 worktree 待清（/tmp/guardian、fee-backfill、p2-5b-fee-verify、phase-b-fee）；本地 main 落後 13 commits
+- 順序建議：④→②（並行）→③→①
+
+---
+## 2026-12-07 MI_INDEX 定稿防護第一階段（3B-2B-5 前置②，本地 commit 466194a9 待核准）
+- 官方定稿時間查證：data.gov.tw dataset 11549 僅承諾「每 1 日」，無供應時刻——**不得自訂 14:30**；防護採「日期保守」＝備援不採信今日（`_d > _today_d` → `>=`），今日行情等隔日班次
+- fetch_data.py L626-650：+8 行（註解＋>=＋LOG.warn 留跳過原因）；零資料格式/冪等/stale gate 變更
+- 測試 13 項（tests/test_mi_index_freshness_guard.py）：日期掃描＝源碼字面提取片段 exec（測真碼）；_mi_index_rows＝真模組＋mock fetch_json；13/13＋標準 ignore 全套 518 passed＋known_errors 231/231＋qa_gate passed＋data/ SHA256 零變動
+- ⚠️ 既有發現：①test_known_errors.py L1999 模組層 sys.exit→pytest 全套 INTERNALERROR（已知，標準跑法＝--ignore＋另跑）②test_etf_meta_preserve.py::test_06 本機失敗（斷言過時漂移：fee_source_url=None 欄位存在≠被補值；PRESERVE_FIELDS L274 實證不含）——該檔屬 17 檔無 CI 覆蓋，歸 ①任務處理
+- worktree：/tmp/mi-index-guard（fix/mi-index-freshness-guard，未 push）
+
+---
+## 2026-12-07 MI_INDEX Guard 推送前最終驗收（commit 5e581f04，未 push）
+- LOG 通用化（移除寫死 2454 事件敘述，保留日期＋原因）＋amend 單一集中提交：466194a9→5e581f04
+- 日期掃描實跑展示：快照落後兩交易日（12-02）、12-03 缺→continue、12-04（今日）被 >= 擋→break 留紀錄不虛構 trade_date；12-03 有資料→短路採用（test_2b，防護不影響成功路徑）
+- 測試品質：核心日期判斷＝源碼字面提取片段 exec（實際邏輯）；源碼斷言僅防退回
+- 驗收：13/13＋518 passed（1 failed＝test_etf_meta_preserve::test_06 既有漂移歸①任務）＋231/231＋qa_gate passed＋SHA256 零變動
+- ⚠️ 待 Ivan 決策：qa-gate.yml 是否加一行 `python3 tests/test_mi_index_freshness_guard.py`（一行同主題，CI 即驗證；不加則歸①任務）
+
+---
+## 2026-12-07 PR #49 合併（MI_INDEX 定稿防護，3B-2B-5 前置② 完成）
+- merge commit efce0fd8；main qa-gate success（efce0fd8 completed）；單一 commit fc02a9b6（核心修正＋13 項測試＋qa-gate.yml 接線）
+- 效果：14:01 班次/同日重跑不再把「今日」未定稿成交量寫入；今日行情隔日由正常快照或隔日備援補齊
+- 統一資料品質核心計畫：Phase 0 完成 → Phase 1（品質規則唯讀盤點：fetch_data/ETF US fetchers/data_rules/schema_validator/qa_gate/watchdog 對照表）等核准
+- 既有本機失敗（歸①任務）：test_etf_meta_preserve::test_06 斷言過時（fee_source_url=None 欄位存在≠補值）；test_known_errors L1999 模組層 sys.exit（pytest INTERNALERROR，標準跑法＝--ignore＋另跑）
+
+
+---
+## 2026-12-07 Phase 1 統一品質規則唯讀盤點（origin/main efce0fd8，零修改）
+- 呼叫鏈實證：data_rules.validate_snapshot 被 qa_gate L494/mklab_db_quality L637 呼叫（48 規則聚合）；watchdog 對 data_rules/snapshot_completeness 零引用（七不變量獨立實作，時點不同非純重複）
+- 四大重複：meta.count 三處／日期解析工具三處（date_utils.py 已存在但零引用）／重複代碼強度不一／舊資料保護四份分散
+- 六大缺口：volume_sanity 無／TPEX 採信未防護（L676 14:01）／REQUIRED 無直接測試／P0-2 無直接測試／US 未入 validate_snapshot／qa_gate L546 殘留
+- 14 條規則對照表＋Phase 2 四批最小方案（pre_write_check+protect_existing→meta.count 單一→volume/TPEX 採信宣告→US 對接）——meta.count 動 watchdog 應待觀察期（~12-14）後
+
+
+---
+## 2026-12-07 Phase 2 第一批設計審查（origin/main efce0fd8，零修改）
+- **架構決策：不新增檔案**——mklab_db_quality.py 已存在（P2-5B），第一批只新增 pre_write_check()/protect_existing() 兩協調函式；規則擁有者=data_rules（48 規則零複製）；協調者=mklab_db_quality；部署前=qa_gate；事後監控=watchdog
+- pre_write_check 簽名：(market, incoming, trade_date, source_status, prev_snapshot, source_rules, mode, existing)→{verdict: PASS/WARNING/BLOCK/ERROR, blocked, warnings, issues, details, state_updated}；MI_INDEX 今日禁令由 TW 來源顯式傳入（source_rules），核心不硬套
+- protect_existing **兩層分離**：記錄級保護共用（日期倒退/來源失敗沿用/空集合阻擋）＋欄位級繼承來源端保留（roe/roa/eps=欄位所有權非保護；停牌 null=語意不得被 prev 覆蓋；market_cap 不補 0）——P0-2 TPEX_KEEP_TYPES 過濾由呼叫端傳 keep_types
+- Phase 1 修正：date_utils.py 已被 append_prices L45 接入（未接入的是 fetch_data/watchdog）
+- 第一批範圍：mklab_db_quality（+2 函式純新增）＋fetch_data（snapshot_completeness 呼叫點替換，原函式保留 parity 並行）＋test_mklab_db_quality（+22 項）；parity 六維（verdict/決策/stale/欄位/序列化逐字元）
+
+
+---
+## 2026-12-07 Phase 2 Batch 1 設計審查修訂 v2（六項問題修正）
+1. **撤回 mklab_db_quality.py 建議**——巡檢（批處+state）與寫入前（流量+無 state）模式不匹配；pre_write_check/protect_existing 改放 **data_rules.py**（純函式集、fetch_data L34 既有 import、qa_gate 同源）
+2. validate_snapshot 實簽名＝吃 doc dict（L566 stocks_doc.get("stocks")）——pre_write_check 內部組裝 {"stocks": incoming, "meta": {"as_of": ...}}；**本批限定 TW**；snapshot_completeness 需搬移至 data_rules（防循環 import）
+3. REQUIRED 五欄位真相＝_strip_row_nulls（L519-530）**序列化白名單非驗證**；「缺任一 BLOCK DEPLOY」是 qa_gate 端；六狀態對應：ETL 端缺欄位存在性/空字串/格式錯誤三項＝缺口（格式錯誤與停牌同為 null 不可區分＝語義縫）
+4. protect_existing 縮小＝記錄級三情境（日期倒退/來源失敗沿用/空集合）；欄位繼承/停牌 null/Manifest/Schema/Coverage 全留原模組；keep_types 呼叫端傳
+5. 兩種舊日期保護分離：stale gate L650-657（快照<history 最新→exit 2 中止班次）vs 覆蓋保護 L1125-1131（stocks.json 比本次新→跳過寫入流程繼續）——目的/對象/後果不同不抽共用
+6. parity baseline 凍結：efce0fd8 實碼產生 expected_*.json 於實作前凍結；六組案例 C1-C6；結構化比較（LOG 時間戳/stats 動態排除）
+- 結論 READY FOR IMPLEMENTATION REVIEW（未獲實作授權，停止等待）
+
+
+---
+## 2026-12-07 Phase 2 Batch 1 設計修訂 v3（三項 P0）
+- **P0-1**：protect_existing 移除日期保護（prev_asof/skip_write 分支全刪）——與修正 5 矛盾消除；日期保護完全留 fetch_data.py L1125-1131 原位
+- **P0-2**：TPEX 子集專用化——參數逐項對應實碼五要素（incoming_tpex/tpex_raw_count/prev_tpex/keep_types/tpex_min_raw=300/min_ratio=0.8）；80% 只比較有效 TPEX 對有效 TPEX（不得傳整份 TW 快照）；carry_prev 只替換上櫃子集（L1009 all_stocks=stocks+tpex_stocks 上市照寫）
+- **P0-3**：pre_write_check 10 項 verdict 映射表＋5 步執行順序（結構預檢先行——validate_snapshot L582 直接索引 s["sym"] 缺 sym 會 KeyError）；completeness.issues 不得忽略（重複/無效→BLOCK；TWSE 主源失敗單獨→WARNING 沿用語義）；最嚴格者勝
+- 結論 READY FOR IMPLEMENTATION REVIEW（未獲實作授權，停止等待）
+
+
+---
+## 2026-12-07 Phase 2 Batch 1 設計修訂 v4｜最終實作契約
+- **V4-1 ERROR/BLOCK 雙軌**：資料品質問題→BLOCK（阻止寫入）；程式例外→ERROR＋exception{type,message,traceback}（fail-closed 修 bug 訊號）——同一 ERROR 名稱不得雙義；回傳結構新增 exception 欄
+- **V4-2 completeness.issues 逐項表**（L484-496 五產生點）：無當日記錄/重複代碼/無效紀錄（缺 name 可達面）→BLOCK；TWSE 主源失敗→WARNING（沿用）；blocked/warnings 陣列各自歸級——issues 與 blocked 兩列表原樣保留不重複計入
+- **V4-3 TPEX 分類一致性契約**：incoming_tpex/prev_tpex 皆經同一 classify_security＋TPEX_KEEP_TYPES 過濾（呼叫端責任）；protect_existing 不重分類；簽名層面已限制不得傳整份 TW 快照
+- **V4-4 C5 拆分**：C5a history 保護（L650-657 exit 2 中止班次）／C5b meta.as_of（L1125-1131 跳過覆蓋續跑）——互不取代、互不觸發實證要求
+- 結論 READY FOR IMPLEMENTATION REVIEW（未獲實作授權，停止等待）
+
+
+---
+## 2026-12-07 Phase 2 Batch 1 設計修訂 v5｜最終契約
+- **P0-1 兩函式拆開**：protect_existing 由 fetch_data 在 TPEX 合併前（L993 原位）獨立呼叫（incoming_tpex/tpex_raw_count/prev_tpex/tpex_min_raw/min_ratio）→carry_rows 併入 all_stocks；pre_write_check 驗「最終組裝快照」（protect_result 傳入僅供 verdict 映射）——呼叫順序：TPEX 流程→protect_existing→合併→pre_write_check→寫入決策
+- **P0-2 TWSE 失敗五情境**：①備援成功+分類>0→WARNING（issue 明示）②主源+備援均敗→BLOCK（上市=0）③上市個股缺→BLOCK④上市 ETF 缺→BLOCK⑤個別停牌→資料內語義——**fetch_data 無 TWSE 整批沿用機制（虛構已移除；沿用僅 TPEX）**
+- **P0-3 comp.ok**：ok=not blocked and not issues 含 TWSE 訊息——**不得單獨作 BLOCK**；分開處理三列表逐項映射；搬移保持 ok 原行為
+- **P1-1 例外契約**：三函式各自 try/except→ERROR＋exception{type,message,traceback}（fail-closed）——不得降級 WARNING
+- **P1-2 keep_types 移除**：分類完全由呼叫端（fetch_data）；protect_existing 只管原始筆數/有效筆數/80%/carry_rows
+- 結論 READY FOR IMPLEMENTATION REVIEW（未獲實作授權，停止等待）
+
+
+---
+## 2026-12-07 Phase 2 Batch 1 設計修訂 v6｜最終契約
+- **P0-1 source_status 加 MI_INDEX 欄**：{TWSE,TPEX,MI_INDEX}——主源失敗歸 WARNING 三條件（備援成功＋有效當日上市資料＋分類達標）；備援失敗/分類不完整→BLOCK；不得以 TWSE=False 單獨判 WARNING；MI_INDEX 今日禁令/日期規則/採信政策原樣不動
+- **P0-2 回傳契約統一**：{ok, carry_prev, carry_rows, reason}——carry_prev=是否實際啟用沿用；carry_prev=True＋carry_rows=[]（沿用失敗）＝BLOCK 不得當空清單照寫；pre_write_check 只讀結果不重跑 TPEX 判斷
+- **P1-1 三函式例外統一表**：三函式 try/except→ERROR＋exception{type,message,traceback}；例外後一律不寫入；protect_existing 例外→呼叫端 fail-closed 不得默認 carry_rows=[] 續跑
+- **測試矩陣 T1-T7**：備援成敗矩陣＋三函式例外＋carry_prev 正常；確認 BLOCK/ERROR 不寫、WARNING 寫、carry 不影響上市、日期保護不變
+- 結論 READY FOR IMPLEMENTATION REVIEW（未獲實作授權，停止等待）
+
+
+---
+## 2026-12-07 Phase 2 Batch 1 設計修訂 v7｜最終設計（READY FOR FINAL DESIGN REVIEW）
+- **P0-1 MI_INDEX 語義修正**：實碼核對 L582-592（TWSE 失敗/空→LOG.finish(False)+return 中止，到不了 pwc）＋L626-650（MI_INDEX=快照滯後日期備援，主源成功後才執行）——撤銷 v6「主源失敗備援→WARNING」虛構設計；source_status 改 tpex_ok+date_fallback_used 兩參數（內部轉換為 completeness {'TWSE':True,'TPEX':tpex_ok}——TWSE 恒 True 契約＋轉換位置明示；L495-496 TWSE issue 分支保留但不可達）
+- **P0-2 TPEX 無前次政策**：carry_prev=「實際有前次資料被沿用」（非沿用嘗試）；三狀態表（通過/沿用 stale/無前次→WARNING 不 BLOCK）——撤銷 v6 沿用失敗 BLOCK（偷偷新增政策）；verbatim 標記「行為等價重構，非新增缺失阻擋政策」
+- **P1 例外責任表統一**：protect_existing 否/向上拋出/fetch_data 捕捉停止；snapshot_completeness 否/向上拋出/pwc 捕捉；pwc 是/ERROR+exception/fetch_data 停止寫入——不得出現「捕捉後回傳正常空清單」路徑
+- **測試矩陣 v7**：T1 移除改 T1a/T1b（原有中止/休市）＋T3/T3b（日期備援未採/採用）＋T4/T4a/T4b（TPEX 三態）＋T5/T6/T7（例外按新責任分工）——全部基於 efce0fd8 既有行為，無需修改政策
+- 結論 READY FOR FINAL DESIGN REVIEW（≠實作授權，停止等待）
+
+
+---
+## 2026-12-07 每日報告部署 404 誤報修正（PR 候選，未推送）
+- 根因：GITHUB_TOKEN 無 pages:read→/pages/builds/latest 404（匿名也 404 實證）——telegram_report.py 舊邏輯「查不到=不正常」誤報（網站實際全 200、builds 全 built）
+- 選項 C（Ivan 核准）：主判定=公開網站 HEAD（_head_site，零權限）＋補充 Pages API（無權限標 N/A 不反轉）＋daily-update.yml permissions 加 pages: read（唯讀短效 token 不外流——已向 Ivan 說明 fork 安全性）
+- 分支 fix/pages-report-404（worktree /tmp/pages-report-check）commit 9b92a6fa；unittest 51/51（+D1-D7）、known_errors 231/231、database_audit 27/27、etf_holdings_dates 6/6、etf_holdings 30/30、qa_gate allow_deploy=True、data/ 零變動
+- 教訓：pytest 整套收集會炸（test_etf_holdings 等 6 檔是腳本式 main()）——回歸照 qa-gate.yml 逐檔直跑；「發布結果/GitHub Pages 兩行共用同一變數」是複寫錯誤模式，同變數多行輸出要分離語義
+
+- **Push 後驗證**：PR #51 建立（gh pr create 可用，舊 403 記錄過時）；qa-gate PR 觸發 run 47819870511 **success**（qa-gate.yml L18 pull_request 實證——舊「PR 無 checks」記錄過時）；等 Ivan 合併

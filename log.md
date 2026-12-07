@@ -1149,3 +1149,8 @@ Ivan 問「撰寫 WIKI 時經常出現權限與缺欄位問題，未來能不能
 
 - 2026-12-06 12:52 [導航留痕] type=mklab 任務：tests 精簡＋測試檔移植路線圖寫入；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
 ## [2026-12-06 21:00:09] lint | 0 dir_perm_fixed, 9 file_perm_fixed, 0 group_fixed | 1 large_pages | 132 stale_pages
+
+- 2026-12-07 00:51 [導航留痕] type=mklab 任務：PR#48 最後驗收：DATA_FETCH_ERROR 有效收盤價證據＋PRE_LISTING 能力缺口揭露（listing_date=實際上市日，預定日期串接列後續任務）；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-07 03:59 [導航留痕] type=mklab 任務：四項剩餘工作最終執行評估（唯讀）：MI_INDEX 防護/街口華南 DOM/fees-ssot verified_at/tests 移植路線圖；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+## [2026-12-07 21:00:09] lint | 0 dir_perm_fixed, 9 file_perm_fixed, 0 group_fixed | 1 large_pages | 132 stale_pages
