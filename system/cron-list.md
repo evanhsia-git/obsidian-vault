@@ -41,3 +41,6 @@ updated: 2026-07-11
 - 新增 cron job 時，`skill` 欄位必須指向 **canonical 技能**（如 `quant-trading`），避免指向舊副本腳本（見技能合併原則）。
 - 修改 Job ID 後需同步更新相關依賴（如 `context_from` 鏈）。
 - 所有 job 的 `last_status` 應為 `ok` 或 `null`（待跑）；若出現 `fail` 需排查（參考 `user-maintenance` 技能）。
+
+> [!warning] 狀態更新（2026-12-08）
+> 舊 quant-trading/tw_stock_all.db 系 6 job 已 pause（放棄維護，MKLAB-STOCK 為主）：twstock-daily-update-split batch1/2/3、twstock-market-cap-daily、每日選股推薦。每日股市指標 08:30 已恢復（Ivan 仍需新聞推送，不用該 DB）。（⚠️ 2026-12-08 Ivan 指示放棄維護舊 tw_stock_all.db 系——本 6 job 已 pause：batch1/2/3、market_cap、選股推薦、每日股市指標；腳本保留，可 resume 回退）

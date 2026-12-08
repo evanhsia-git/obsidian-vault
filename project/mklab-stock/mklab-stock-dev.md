@@ -612,3 +612,57 @@ flowchart TD
 - 教訓：pytest 整套收集會炸（test_etf_holdings 等 6 檔是腳本式 main()）——回歸照 qa-gate.yml 逐檔直跑；「發布結果/GitHub Pages 兩行共用同一變數」是複寫錯誤模式，同變數多行輸出要分離語義
 
 - **Push 後驗證**：PR #51 建立（gh pr create 可用，舊 403 記錄過時）；qa-gate PR 觸發 run 47819870511 **success**（qa-gate.yml L18 pull_request 實證——舊「PR 無 checks」記錄過時）；等 Ivan 合併
+
+
+---
+## 2026-12-08 PR #59 合併後 VPS 部署與 Cronjob 驗證（唯讀）
+- **VPS 落後 58 commits（FAIL）**：HEAD=c9a7cef9（12-06 21:02 台北）無 775c6506（PR #59）——**連 PR #48 watchdog 初版都沒有**（Guardian 7fb5d6874 在 VPS HEAD 之後合入）；scripts/ 無 mklab_watchdog.py；untracked 僅 2 檔無衝突
+- Cronjob ad9ad91a1c40：mklab_staleness_watch.sh（線上 JSON+staleness_check.py，不依賴 repo watchdog）30 2 * * *，近三次全 ok
+- PR #59 程式驗證（origin/main 實碼）：ZoneInfo/taipei_today×7/無裸 today/analyse 注入/resume_date_missed L83+L342——全過；test_mklab_watchdog 104/104；watchdog --mode check exit 0
+- 時區：TZ=UTC 強制下 taipei_today 仍回台北日（不依賴系統）；as_of=12-07 落後 1 天 ✓；**修正認知：VPS 系統時區實為 +0800 非 UTC**
+- 0053：資料完整（1拆8/12-08 pending），四情境模擬全過，現況 ℹ️ 資訊級不誤報；2431：main 無復牌資料（ratio=null/resume_date=null，等 PR #58）
+- 風險：12-08 15:00 後 0053 無程序升級 DATA_ERROR（VPS 未部署）——建議 pull（等授權）
+
+
+---
+## 2026-12-08 VPS Watchdog 正式接管設計（唯讀盤點，未動工）
+- **新 watchdog＝三套舊程式單檔整合**（staleness_watch.sh 的 curl/Exit 契約→fetch_online_snapshot＋staleness_check v3 七不變量→analyse 原樣移植（11 標記全在）＋quality_sentinel（workday_gap L388/SELFHEAL 雙閘））——「行為逐項保留，判斷不刪減不放寬」
+- 功能對照 10 項全 VERIFIED；Telegram 純 stdout 由 Cronjob deliver（同舊制）；自癒停用雙閘
+- 重疊標記：22:00 哨兵 cron（workday_gap 重疊但含自癒評估）＋21:55 同步班——本階段保留不動（12-11 評估排程已案）
+- 接管設計：唯一修改＝/root/.hermes/scripts/mklal_staleness_watch.sh wrapper 一行（exec watchdog --mode check）；Cronjob 本體零改動；舊 check.py 保留回退
+- 0053 analyse 層級四情境：14:59 OK／15:01 DATA_ERROR／12-09 DATA_ERROR／有新行情 OK——全過
+- 建議：今天先 pull（0053 15:00 硬時限）→PR #58 合併後二次 pull；等授權
+
+
+---
+## 2026-12-08 VPS Watchdog 正式接管完成（Ivan 授權執行）
+- git pull --ff-only：c9a7cef9→**1627b6ce7**（與 GitHub main 一致，0 behind/0 ahead——main 含 PR #59＋ETF NAV retry）；工作樹僅既有 2 untracked
+- 驗證：test_mklab_watchdog **104/104**｜qa_gate **allow_deploy=True**
+- wrapper 切換：mklab_staleness_watch.sh→exec watchdog --mode check（備份 .bak-20261208；切換後 exit 0 新格式輸出正常）
+- Cronjob ad9ad91a1c40 原設定維持（02:30/deliver=origin）；明晚起由新版 watchdog 執行
+- 0053 15:01 特別驗收：一次性背景作業（proc_b91e655f8f3e，15:02 自動 check＋Telegram 回報，persist_on_release）
+- 回退：wrapper 恢復 .bak 即時生效；舊 staleness_check.py 保留
+
+- **0053 15:02 特別驗收 PASS**：實際線上資料仍無新行情→watchdog 正確升級 DATA_ERROR（exit 1，❌ 已到預定復牌日仍無新行情 0053）；2431 ℹ️ 不誤報；NEEDS_REVIEW 7 檔正常——復牌防護在 VPS 正式生效
+
+- **3 天正式觀察期開始（12-09~12-11）**：02:30 cron 自動執行＋02:40 觀察程序（proc_e98bda838c3f，persist 3 天）每日回報（cron 結果/0053/DATA_ERROR/誤報判讀）；12-11 三天總結；異常即時告警
+
+- **Phase 0 雙 AI 盤點（12-08，唯讀）**：Hermes v0.23.6/nvidia；API Server/MCP server/Webhook 全 NOT AVAILABLE（mcp-serve 需裝 plugin、webhook 未啟用）；**RAM 1.9GB gateway 佔 52%——只能加輕量協調**；gh 可建 PR（#51）；worktree 殘留 9 個；方案 A webhook 先行→B MCP 後續；報告 cron/output/MKLAB_DUAL_AGENT_PHASE0_AUDIT.md
+
+- **PR #65 部署前驗收（12-08 唯讀）**：main=66799398 vs VPS=1627b6ce7 behind 34/ahead 0；PR 內容=ETF 新上市成熟度共用契約（data_rules.classify_new_listing_market_data+listing_date_eligible）+watchdog/database_audit 導入+build_tw_etf_b 動態母體（⑦集合一致性）；Pages build=66799398 已反映；VPS 依賴檔全在位（schema_validator@skills/data）——安全部署條件具備，等批准 pull+重跑測試
+
+- **PR #65 VPS 同步+部署後驗收 PASS（12-08，Ivan 授權）**：1627b6ce7→667993986（ff，0/0）；測試：PR65 四項 54 passed＋watchdog 104/104＋known_errors 231/231＋database_audit 33/33（+6）＋etf_holdings_dates 6/6＋mi_index OK＋qa_gate allow_deploy=True；六分類（GRACE=5/WINDOW=60+官方證據）9 情境+5 邊界全過；動態母體 ⑦+U尾六檔+0050 費率在位；untracked 2 檔保留；零資料更新觸發；觀察期 12-09~11（新增加成熟度/母體檢查項）
+
+- **PR 上線推進（12-08）**：#64 Draft→Ready（QA comment 7517043201；override=摩根，官方公告待 maintainer 核對）；#50 基底更新 0f3700ff→6906f5461（merge main 零衝突，data_rules 含 #65+protect_existing 共存，comment 7517527596）；#58 0053=12-09 班次入庫預期；#54 根因證實（UTC 混用，MI_INDEX 12/07 stat=OK 1395 檔）；#56 設計意見已給；#61 維持暫緩。known_errors 230=條件式動態項（非退化）
+
+- **PR #64 最終核對（12-08 晚）**：官方公告 6 路線全 NOT VERIFIED（openapi/CSV/ISIN/新上市專區/MOPS 瀏覽器）→**暫緩合併**（按指令誠實標記）；回歸 7 例+摩根零洩漏 PASS；QA 重跑全過；等 Ivan 核對公告。#50 依條件停步（等 #64 合併）；#54 修正動工待授權
+
+- **PR #64 官方證據 VERIFIED（12-08 晚）**：TWSE 公告臺證商字第 1152503440 號（115/12/07）——經理公司=摩根證券投資信託股份有限公司（統編 86385124，兩檔同傘型「摩根收益傘型」）；00421A=主動摩根日本鑫收（ISIN TW00000421A9）、00422A=主動摩根歐洲鑫收（TW00000422A7）；上市日 2026-12-09；override 逐字一致——**可合併**（comment 7518203419）；關鍵路線=TWSE 公告 API rwd/zh/announcement/announcement（12/07-08 區間+瀏覽器 detail 頁全文）
+
+- **#64 接續任務停止（12-08 深夜）**：PR #64 仍 OPEN 未合併（mergeCommit=null、main 無 ISSUER_OVERRIDES）——依指令停止條件不進入 #50 第二步；#50 基底 6906f5461 已就緒；12-09 監控（0053+00421A/00422A）由觀察程序自動執行；等 Ivan 合併 #64 後接續
+
+- **#64 已合併（7afb1a62，12-08T13:34Z）→ #50 最終驗收 PASS（12-08 晚）**：#50 HEAD 6906f5461→27dfcdf70cfd（merge main 零衝突）；八項整合+額外 5 項全過；QA：schema 15/A1 19/A2 21/watchdog 104/db_audit 64/known_errors 230/holdings 6/data_rules 60/qa_gate True；報告 comment 7518897945；Ready for Review；等 Ivan 合併 #50→3 天觀察
+
+- **PR #50 已合併（892140eb，12-08T13:53Z）→ 合併後驗收+觀察啟動（12-08 深夜）**：main=892140eb（#64+#65+#50 三契約共存實碼確認）；Pages built@892140eb；**VPS 落後 19（未授權 pull——低風險：寫入在 Actions 端已受 gate 保護，VPS watchdog 唯讀零差異）**；觀察程序 v2（proc_878c165181a6）12-09~11 每日 02:40（新增 00421A/00422A 收錄/Pages/QA-run/as_of 檢查）；等 Ivan 批准 VPS pull
+
+- **PR #50 VPS 同步完成（12-08 深夜，Ivan 授權）**：667993986→892140eb（ff，0/0）；測試全過（pytest 批次 159＋db_audit 64＋known_errors 231（動態+1）＋holdings 6＋data_rules 71）＋qa_gate True；untracked 保留；觀察期繼續（v2 程序，12-09~11）；**部署鏈全綠：main=Pages=VPS=892140eb**

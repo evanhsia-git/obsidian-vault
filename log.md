@@ -1154,3 +1154,6 @@ Ivan 問「撰寫 WIKI 時經常出現權限與缺欄位問題，未來能不能
 
 - 2026-12-07 03:59 [導航留痕] type=mklab 任務：四項剩餘工作最終執行評估（唯讀）：MI_INDEX 防護/街口華南 DOM/fees-ssot verified_at/tests 移植路線圖；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
 ## [2026-12-07 21:00:09] lint | 0 dir_perm_fixed, 9 file_perm_fixed, 0 group_fixed | 1 large_pages | 132 stale_pages
+
+- 2026-12-08 08:47 [導航留痕] type=mklab 任務：PR59合併後 VPS部署與Cronjob唯讀驗證；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+## [2026-12-08 21:00:10] lint | 0 dir_perm_fixed, 9 file_perm_fixed, 0 group_fixed | 1 large_pages | 132 stale_pages
