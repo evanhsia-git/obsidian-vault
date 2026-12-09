@@ -1157,3 +1157,10 @@ Ivan 問「撰寫 WIKI 時經常出現權限與缺欄位問題，未來能不能
 
 - 2026-12-08 08:47 [導航留痕] type=mklab 任務：PR59合併後 VPS部署與Cronjob唯讀驗證；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
 ## [2026-12-08 21:00:10] lint | 0 dir_perm_fixed, 9 file_perm_fixed, 0 group_fixed | 1 large_pages | 132 stale_pages
+
+- 2026-12-09 06:44 [導航留痕] type=mklab 任務：industry 成分股表格加漲跌欄位（1D/5D/20D/60D/180D/YTD/1Y/3Y）；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-09 15:58 [導航留痕] type=mklab 任務：Phase 3 上游資料補足：indices 洞偵測＋11 檔個股歷史回補（TWSE/TPEX 官方）＋54 檔短歷史盤點公告；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-09 17:11 [導航留痕] type=mklab 任務：Phase 4 前端欄位切換：industry 成分股表 +120D／產業表交易日欄顯示／美股 chg_ytd 命名（PR #74 已合併 3c78cc10b）；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+## [2026-12-09 21:00:39] lint | 0 dir_perm_fixed, 12 file_perm_fixed, 0 group_fixed | 1 missing_fields | 1 large_pages | 1 orphans | 132 stale_pages

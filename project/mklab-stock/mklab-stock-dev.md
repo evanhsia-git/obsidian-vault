@@ -666,3 +666,65 @@ flowchart TD
 - **PR #50 已合併（892140eb，12-08T13:53Z）→ 合併後驗收+觀察啟動（12-08 深夜）**：main=892140eb（#64+#65+#50 三契約共存實碼確認）；Pages built@892140eb；**VPS 落後 19（未授權 pull——低風險：寫入在 Actions 端已受 gate 保護，VPS watchdog 唯讀零差異）**；觀察程序 v2（proc_878c165181a6）12-09~11 每日 02:40（新增 00421A/00422A 收錄/Pages/QA-run/as_of 檢查）；等 Ivan 批准 VPS pull
 
 - **PR #50 VPS 同步完成（12-08 深夜，Ivan 授權）**：667993986→892140eb（ff，0/0）；測試全過（pytest 批次 159＋db_audit 64＋known_errors 231（動態+1）＋holdings 6＋data_rules 71）＋qa_gate True；untracked 保留；觀察期繼續（v2 程序，12-09~11）；**部署鏈全綠：main=Pages=VPS=892140eb**
+
+- **12-09 觀察 D1＋Ivan 兩問（09:5x）**：①「落後 2 天」＝02:30 時點真實（12-08 晚班 17:32 failure→12-08 行情未入庫），補跑班 05:47/07:55/09:04/09:20 自癒——09:45 線上 as_of=12-08、**0053 復牌入庫 24.96 active（❌ 解除）**✓；晚班 failure 根因待查（run 48165736581）②日經 20d 缺＝系統性（21 檔只有 FTSE 有 chg_20d）——根因 fetch_data L1290 period="1mo" 不足 21 交易日（日本假日+yfinance 洞），FTSE 唯一達標——既有缺口非 PR 回歸，修正（2mo/3mo）待授權
+
+- **PR #67 建立（12-09 10:0x，Ivan 授權）**：fix/global-index-20d-window（8d8a625bd，基底 ddd598b66）——fetch_data fetch_one period 1mo→3mo（chg_20d 需≥21 交易日，1mo 月初不足）＋新測試 3 案；QA 全過＋qa_gate True；揭露：test_phase_a1 test_01 硬編碼 370 vs 實際 373（00421A/00422A/009830 已收錄）既有失敗+qa-gate.yml 不含 phase_a1（盲點）；12-08 晚班 failure 根因=PR #66 已修（holdings 部分成功不中止）；等 Ivan 合併 #67
+
+- **ETF 三問實查（12-09 10:2x）**：①B 尾 chg_1m 95% 有值（5 檔=0 真值）——缺的是 6m/1y（93% null）——根因=B 尾快照自 2026-07-09（62 筆 vs 股票 328）；②history 涵蓋 2025-08-01~12-07（328 交易日/16.4 月）——chg_1y 只有 ≥1 年標的可算（B 尾不能）；③3 年需回補 20 個月（MI_INDEX 指定日逐日 ~500 請求可行）+CHG_PERIODS 加 chg_3y+LOOKBACK 780+前端——⚠️ 未含息揭露（債券月配失真）；方案 A（B 尾回補至 2025-08）/B（3 年回補）/C 依序——待 Ivan 選
+
+- **方案 A 執行翻轉（12-09 10:5x）**：B 尾 99 檔是上櫃 TPEx（source=TPEX）；87 檔上市 2 年+（1y 可解鎖 89 檔）；根因=低流動性零成交（MI_INDEX/STOCK_DAY 無資料——2025-08 整月 B 尾僅 13 檔有成交）+TPEx 當日端點無歷史參數+新版官網 SPA；**A5=yfinance 驗證成功**（00679B.TWO 727 筆 3 年日線）——bfill 檔+compute_indicators 合併設計草案已提，等 Ivan 決策（非官方備援進計算鏈 vs 官方源續挖 vs 接受 null）
+
+- **A5 完成（12-09 11:2x，Ivan 同意）**：bfill 102 檔 yfinance 3 年日線（etf-price-history-bfill.json 標記非官方）→kline 前插（官方列優先）→compute_indicators 加 chg_3y（1095）→B 尾 chg_6m 93%→3% 空、chg_1y 93%→6%、chg_2y 14% 空（上市晚）、chg_3y 明天起自然有值（序列差 2 天）；誠信：bfill vs TPEx 60 點 0 誤差>1%；本地 commit 25e01f78a 未 push；官方 TPEx 歷史端點未破解（SPA）——家用 IP CSV 為備選；等 push 授權
+
+- **A5 上線（12-09 12:4x）**：main=2a9b8bc68（qa-gate+pages 全綠）——B 尾 102 檔 chg_6m/1y/2y 已上網站（線上實查 00679B 6m=+2.2/1y=+1.72）；過程：首次 push 86cd689e 紅燈（bfill 13 檔前導同價未 strip＋rebase 蓋掉 stocks.json 12-08 版）→修復 rebase 續推綠燈；force-with-lease 被 protected branch 拒（準則一致）改 rebase；chg_3y 預寫 12-11 自然有值；臨時腳本已刪；二期=前端接 chg_3y
+
+- **PR #68 建立＋PR #67 基底更新（12-09 13:0x，Ivan 授權）**：#68=fix/phase-a1-dynamic-population（60ab771dd）——test_01 母體斷言動態化（370→len(etf-meta)，防新上市/下市假警報）+qa-gate.yml 補 phase_a1（CI 盲點）+qa_gate _BUDGETS 登記 bfill 2574KB；QA 全綠。#67 基底 merge 2a9b8bc68→901bfe364（known_errors 231/231+qa_gate True）+PR 說明更新（test_01 揭露項已由 #68 修）；兩 PR 無檔案衝突，等 Ivan 合併
+
+- **PR #67 第二輪補強（12-09 13:3x，Ivan 指令）**：HEAD 2b8aa9ead——①calc_chg_20d 抽正式函式（fetch_one 呼叫＋測試直接驗證，刪複製公式）②mock yfinance 6 案（3mo/1d 參數+fallback_yf+全 NaN+窗口不足 graceful degradation——不連真實 Yahoo）③build()/macro 失敗分支補 chg_20d None（結構一致）；測試 3→18 案全 OK；回歸全綠（231/231+140+64）qa_gate True；一次提交；PR 摘要已留
+
+- **PR #67 文件整理完成（12-09 14:0x，Ivan 指令）**：HEAD 0644c8279——macro 註解 1mo→3mo 統一（一行，邏輯零改動）；PR 描述重寫（18 passed/calc_chg_20d/mock/fallback/qa_gate=True/**預期效果正確表述：3mo 是窗口非保證，來源不足允許 null**）；CI qa-gate success @ 0644c8279；等 Ivan 合併
+
+- **PR #67 合併（12-09 14:0x，Ivan 授權）**：merge commit 4a213ab5c——日經 20d 修正上線（3mo 窗口+calc_chg_20d 正式函式+mock 測試 18 案+失敗分支結構一致）；main CI 全綠（qa-gate+pages）；VPS ff-only 同步至 4a213ab5c；驗收點=下次 indices 班後查 chg_20d 分布（多數應解鎖，個別 null=來源不足正常）
+
+- **PR #68 補強完成（12-09 14:5x，Ivan 指令）**：HEAD 67af2158b（含 merge main 4a213ab5c 同步 #67）——test_01 去 or 鏈模糊 fallback（etfs 存在/list/非空/直接取長度）+代碼集合直比；新增 DynamicPopulationTests 6 案（新增+1/移除-1/不同步抓到/重複攔截/空母體失敗/SHA256 一致——隔離 fixture）；揭露 build_status 四來源聯集補位行為；bfill 預算確認合理；phase_a1 19→25 案全 OK；qa_gate --gate passed；data SHA 與 main 一致；CI success；等 Ivan 合併
+
+- **PR #68 合併（12-09 14:4x，Ivan 同意）**：merge commit 023160a9c——動態母體測試+phase_a1 進 CI 上線；main CI 全綠；VPS ff-only 同步；今日累積 #67+#68 兩 PR；待辦=觀察期/chg_20d 驗收/chg_3y 前端二期
+
+- **PR #70 建立（12-09 15:5x，Ivan 需求）**：industry 成分股績效表漲跌欄位（1D/5D/20D/60D/180D/YTD/1Y/3Y）——HEAD 06aeb05b3（feat 27820f96f＋merge main 154f42fdc＋重算）；口徑：5D/20D/60D/180D 交易日（calc_chg_td 與 indices chg_20d 同）、YTD 資料最新年 1/1、1Y/3Y 日曆天沿用；覆蓋 5D/20D/YTD 100%/60D 99%/180D 95%/3Y 12-11 起；stocks.json 1277KB（預算餘裕 23KB⚠️）；測試全綠 qa_gate passed；等 Ivan 合併
+
+- **PR #70 第二輪補強（12-09 16:4x，Ivan 指令）**：HEAD 9a2a0dbe1——①刪 ytd 重複定義（既有 L132 生效中）＋新增 chg1y label '1Y'（既有 chg_1y '年漲跌%' 留 screener）②known_errors +13 項（calc_chg_td/calc_ytd 正式函式直測 9 條件+K 線一致性）231→244 全 PASS ③覆蓋率重核 1461 檔（1D 93%/5D 99.8%/20D 99.2%/60D 98.4%/180D 94.3%/YTD 99.8%/1Y 93.1%/3Y 0.5%）④極端值 5 檔 K 線重現 100% 一致（還原價正確，真實行情保留）⑤瀏覽器實看 15 欄/分頁/排序/null/手機 390px/screener 回歸全過；qa_gate passed；PR 報告已留；**PASS** 等 Ivan 驗收
+
+- **PR #70 最終驗收（12-09 17:0x，Ivan 指令，唯讀）**：**PASS 建議合併**——A-1 新增 3 檔=00421A/00422A/009830（新上市 ETF，TWSE 班次自然收錄，產業統計母體條件排除 etf 零影響）；A-2 第 13 項測試=K 線重算一致性 check（2883/2330/2454，_cimod 正式函式，PASS）；Diff 5 檔皆預期、無重複定義（calc_chg_td/calc_ytd 各 1、ytd 註冊 0）、mergeable MERGEABLE、qa-gate workflow 只觸發 main（PR 無 CI=設計預期）、本地 QA 全過；PR 報告已留；**等 Ivan 明確同意合併**
+
+- **PR #70 合併（12-09 17:3x，Ivan 同意）**：merge commit eb523b9d9——industry 漲跌欄位上線（1D/5D/20D/60D/180D/YTD/1Y/3Y＋交易日口徑 calc_chg_td/calc_ytd）；main CI 全綠（qa-gate+pages）；VPS ff-only 同步；今日累積 #67/#68/#70 三 PR；後續觀察=chg_3y 12-11 起有值、stocks.json 1277KB 餘裕 23KB、觀察期 12-09~11
+
+- **1D/1Y 排序失效修復（12-09 18:1x，Ivan 實測回報）**：main 4792d9ab9——根因=getVal 以 col.key||col.id 取值，自創 id（chg1d/chg1y）無對應資料鍵→排序值 undefined→靜默失效（顯示正常故難察覺）；修=COLUMNS 加 key:'chg'/'chg_1y'（一行×2，ind 欄先例）；瀏覽器實測 12 欄全過（點1排序+點2反向+箭頭）；screener 回歸正常；known_errors 244/244；CI 綠燈
+
+- **Phase 0 唯讀盤點完成（12-09 19:0x，Ivan 指令）**：PASS——三套系統（個股交易日+日曆/產業日曆/美股 session）五種命名兩種口徑；180D→126D 遷移僅 3 檔（BLOCK=語意決策待 Ivan）；日經 20D transient 洞已自癒（實抓 60 筆可算）；kline 126D 資料足（54 檔短歷史維持 null）；報告存 wiki MKLAB_STOCK_RETURN_PERIOD_UNIFICATION_PHASE0_AUDIT.md；預估 2.5-3 天；等批准 Phase 1
+
+- **Phase 1 完成（12-09 19:4x，Ivan 指令）**：compute_periods.py 單一來源（120D 取代 126D、180D 保留、新增 1Y=250/3Y=750/5Y=1250/10Y=2500 全交易日筆數）——Draft PR #71（feature/return-periods-single-source，HEAD 90298f312）；語意定案=chg_N%=(closes[-1]/closes[-N]-1)*100（含最新 N 筆，基準=第 N 筆——與 PR #67 的 -21 語意不同，Phase 2 切換）；test_return_periods 43/43（連假回溯/長期/異常/防禦/validate）；正式 JSON 與 main hash 一致；known_errors 244/244；qa_gate passed；等人工審查
+
+- **PR #71 測試品質修正（12-09 20:0x，Ivan 唯讀審查回饋）**：cb2ed6825——移除 2 處 or True（歷史缺漏/停牌→真斷言+對照組）、YTD 重複改獨立情境（1/1-1/3 休市→基準 1/5＋baseline_date 追蹤）；45/45（+2）；known_errors 244/244；qa_gate passed；PR 描述同步更新
+
+- **PR #71 最終驗收 PASS（12-09 20:2x，Ivan 唯讀審查指令）**：HEAD cb2ed6825（＝預期）——Diff 僅 2 檔、正式 JSON/前端/CI 零觸碰、週期定義 12 項實查全過、45/244/7/qa_gate 實跑全過、**GitHub CI qa-gate [success]@PR HEAD（更正：workflow 有 pull_request 觸發，PR 也有 CI 關卡）**；PASS 建議合併，等 Ivan 指示
+
+- **PR #71 已合併（12-09 21:3x，Ivan 同意）**：main=dc873fbb7——Draft→ready→merge commit（#68/#70 慣例）；compute_periods.py（120D/180D 並存、1Y=250/3Y=750/5Y=1250/10Y=2500 全交易日筆數＋1D/YTD 特殊）+45 項測試進 main；CI 全綠（qa-gate/pages/telegram-notify）；正式 JSON 零變動（Phase 2 才接入）；等指示啟動 Phase 2
+
+- **Phase 2 完成（12-09 22:1x，Ivan「執行下一步」）**：Draft PR #73（feature/return-periods-integration，e08f77475）——4 檔接入（indicators/industry/fetch_data 委派 cp＋_parse_date 雙格式修 kline 解析）＋2 檔重算（stocks.json 1301KB +chg_120d 1408/1461＋chg_1y=250 交易日口徑中位差 2.10%；industry.json +交易日欄+n_valid）；語意全站切換（第 N 筆含最新）；known_errors 246/246（契約測試更新＋預算 1330）；global_index_20d 19 OK；qa_gate ALLOW；indices 明班重算；等審查
+
+- **PR #73 日期對齊修正（12-09 23:0x，Ivan 審查回饋）**：91c03b1fe——industry_eligible_members 正式函式（price>0+price_asof=as_of+kline 最新日=as_of，2431/6655/1725 排除）；CHG_TD_PERIODS 改 TRADING_DAY_PERIODS×_CHG_TD_LABELS 產生（5Y/10Y 不寫 JSON）；n_*＝真正參與數（口徑釐清：valid=chg 統計 vs n_5d=報酬統計，差集 4 檔全有效）；known_errors 263/263（+17）；CI 綠燈；等重新審查
+
+- **PR #73 邊界修正（12-09 23:4x，Ivan 二輪審查）**：e4c4722ac——cp 新增 latest_valid_close/is_valid_price 公開介面（重用 _valid_closes 同源規則）；industry_eligible_members 改驗「最新有效收盤日」（rows[-1] 日期陷阱修復）；+11 邊界案（known_errors 274/274）；industry.json 防禦性重算（正式資料無此案例）；stocks.json 零變更；CI 綠燈；等三輪審查
+
+- **PR #73 同日重複補強（12-10 00:0x，Ivan 三輪審查）**：638ca3653——_valid_closes 同日语意统一（最后出现无效=该日排除不回退；实现=无效也占位 seen[d]=None 后过滤）；唯读确认先行（正式资料 0/1462 同日重复、重算 industry.json 零差异仅时间戳已还原）；return_periods 52/52（+7）＋known_errors 277/277（+2）；stocks.json 零变更；CI 绿灯；等合并授权
+
+- **PR #73 已合併＋Phase 3 完成（12-10 00:3x，Ivan 同意）**：#73 merge=bfd2e4551（main CI 全綠）；Phase 3=feature/return-periods-phase3（c5ac2b3db，Draft PR #74）——①indices 洞偵測（fetch_data chg_20d=None+close 有值→LOG.warn）②7835 快照漏日修復（TWSE 官方 11-03 補列，title 實證無撞號）③54 檔短歷史 API 實證分類（個股 11 檔=2026-07~10 真實新上市非收錄缺口——特力屋 2026-10-30 上市非 1997；結論=無需回補機制）④kline dict 契約陷阱（首版純 list 炸 load_kline_rows 已修）；known_errors 277/277；等審查 #74→Phase 4 前端
+
+- **PR #74 洞偵測補強（12-10 01:1x，Ivan 審查）**：fd248aa85——洞偵測改三條件（is_valid_price+is_finite_number+chg_20d None）；筆數口徑改 cp._valid_closes_only 同源（Infinity 排除）；cp 加 is_finite_number 公開介面；global_index_20d 24 案（+5：三條件/洞場景/語意釘死）；data 零變更；7835 說明修正（重算差異明確化）；CI 綠燈；等合併授權
+
+- **PR #74 描述整理（12-10 01:2x，Ivan）**：初版驗收標示＋19 OK→24/24＋「口徑值不變」刪除（7835 重算說明統一）；phase_a1/a2 PASS 格式統一；程式零變動（fd248aa85）；PASS 等合併授權
+
+- **PR #74 已合併＋Phase 4 完成（12-10 02:0x，Ivan 同意）**：#74 merge=3c78cc10b；Phase 4=feature/frontend-cols-unification（40a9a0f57，Draft PR #75）——產業頁主表/熱力圖/火花線/成分股表全切交易日欄（5D~1Y，舊 w1 系停用 JSON 保留）；core COLUMNS +chg_120d/chg_ytd＋家族註解修正（250 交易日非日曆天）；美股表 +YTD；compare.html w1 保護釘死；screener_cols 15/15；瀏覽器實看通過；陷阱=8901 殘留舊伺服器吐舊檔＋script src 是 /mklab-stock/ 子路徑需 /root 掛載（8765）；等合併授權
+
+- **PR #75 唯讀審查（12-10 02:3x，Ivan）**：A~H 全 PASS＋1 WARN（成分股表註解殘留「1Y/3Y 日曆天」過時說明——純文件非功能，待授權修正）；瀏覽器實證主表/成分股/熱力圖/美股 YTD（+30.69%）/手機 390 無爆版/10 欄無錯位；w1 三重保護驗證安全；CI 綠燈；判定 PASS 需補強 1 處註解；等授權
