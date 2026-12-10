@@ -1164,3 +1164,22 @@ Ivan 問「撰寫 WIKI 時經常出現權限與缺欄位問題，未來能不能
 
 - 2026-12-09 17:11 [導航留痕] type=mklab 任務：Phase 4 前端欄位切換：industry 成分股表 +120D／產業表交易日欄顯示／美股 chg_ytd 命名（PR #74 已合併 3c78cc10b）；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
 ## [2026-12-09 21:00:39] lint | 0 dir_perm_fixed, 12 file_perm_fixed, 0 group_fixed | 1 missing_fields | 1 large_pages | 1 orphans | 132 stale_pages
+
+- 2026-12-10 02:20 [導航留痕] type=mklab 任務：PR #77 合併後 VPS 同步與驗收；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-10 03:07 [導航留痕] type=mklab 任務：共用模組化評估盤點（檔案精簡化）；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-10 06:43 [導航留痕] type=mklab 任務：GitHub main 重同步確認（遠端為主）；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-10 09:00 [導航留痕] type=mklab 任務：PR #100 隔離環境完整資料庫稽核；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-10 10:13 [導航留痕] type=mklab 任務：PR #100 UNTRADED reconciliation 小修正；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-10 11:50 [導航留痕] type=mklab 任務：PR #101 唯讀審查；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-10 13:35 [導航留痕] type=mklab 任務：PR-A stocks.json null 條件序列化 PR #102 f7eb7c260；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-10 14:00 [導航留痕] type=mklab 任務：Schema 契約調查 PR #103 draft 7942c923a；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-10 14:44 [導航留痕] type=mklab 任務：Schema Phase 1 PR #105 71987d6af；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+## [2026-12-10 21:00:42] lint | 0 dir_perm_fixed, 10 file_perm_fixed, 0 group_fixed | 1 missing_fields | 1 large_pages | 1 orphans | 132 stale_pages
