@@ -1183,3 +1183,12 @@ Ivan 問「撰寫 WIKI 時經常出現權限與缺欄位問題，未來能不能
 
 - 2026-12-10 14:44 [導航留痕] type=mklab 任務：Schema Phase 1 PR #105 71987d6af；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
 ## [2026-12-10 21:00:42] lint | 0 dir_perm_fixed, 10 file_perm_fixed, 0 group_fixed | 1 missing_fields | 1 large_pages | 1 orphans | 132 stale_pages
+
+- 2026-12-11 00:04 [導航留痕] type=mklab 任務：PR#90 corporate-actions Phase0 盤點補完；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-11 01:03 [導航留痕] type=mklab 任務：PR#90 Phase1 SSOT+當沖分離+parity QA+listing_date+收斂 實作；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-11 03:26 [導航留痕] type=mklab 任務：daily-update#395/396 五檔主動式ETF持股來源修復；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-11 09:04 [導航留痕] type=mklab 任務：009834/009835 補資料評估: nStock+CMoney 四網址實測；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+## [2026-12-11 21:00:39] lint | 0 dir_perm_fixed, 9 file_perm_fixed, 0 group_fixed | 1 missing_fields | 1 large_pages | 1 orphans | 133 stale_pages

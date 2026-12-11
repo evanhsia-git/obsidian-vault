@@ -147,6 +147,36 @@ updated: 2026-07-14
 > 財報端點另可從 MOPS CSV 下載（`https://mopsfin.twse.com.tw/opendata/`），編碼為 `utf-8-sig`。
 > 詳細映射表見 [[concepts/search-aggregation-logic|TWSE API 映射表]]。
 
+## 六之三、證券生命週期官方端點（停牌／復牌／下市／變更交易，2026-12-11 實測）
+
+> PR #90 公司行為計畫 Phase 0 成果：TWSE OpenAPI（143 端點）＋TPEx OpenAPI（225 端點）swagger 全量掃描後逐一實測欄位。**全部免金鑰**。供公司行為 registry（`corporate-actions.json`）停復牌核實、下市管理、當沖限制與全面停牌語意分離使用。
+
+**TWSE（上市）**
+
+| 生命週期事件 | 端點 | 實測欄位 | 頻率／歷史 | 實測驗證 |
+|---|---|---|---|---|
+| 一般停牌／復牌 | `/exchangeReport/TWTAWU` | Code/Name/**TradingHaltDate**/**TradingResumptionDate**/Time | 每日／目前停牌中 | 2314 台揚 2026-11-10~11 與 stocks.json halt_date 完全吻合 |
+| 減資等復牌參考價 | `/exchangeReport/TWTAUU?response=json` | 恢復買賣日期/代號/停止買賣前收盤價/**恢復買賣參考價**/漲跌停/**減資原因**/詳細資料 | 每日（復牌預告） | registry 2431 已在用；6141 柏承 115/12/21 在列 |
+| **終止上市（下市）** | `/company/suspendListingCsvAndHtml` | **DelistingDate**（民國）/Company/Code | 不定期／**266 筆完整歷史** | 1589 永冠-KY 115/11/18 最新；本站母體對帳 2 檔同代號重用（2432、2301） |
+| 新上市（股票 IPO） | `/company/newlisting` | Code/Company/**ListingDate**/ApprovedDate 等 13 欄 | 不定期／797 筆 | **不含 ETF**（ETF 上市日＝e添富/期交所） |
+| 變更交易 | `/exchangeReport/TWT85U` | Code/Name/PeriodicCallAuctionTrading | 每日／現況 | 10 筆（2314 分盤在列） |
+| 當沖暫停預告/歷史 | `TWTBAU1`/`TWTBAU2` | fetch_split_schedule.py 已在用 | 每日／有 | ⚠️ 語意＝暫停先賣後買當沖，**非全面停牌**（6108 案例） |
+| 除權除息預告 | `TWT48U_ALL` | 分割/減資官方預告 | 每日 | planned 事件來源候選 |
+
+**TPEx（上櫃）**
+
+| 生命週期事件 | 端點 | 實測欄位 | 歷史深度 |
+|---|---|---|---|
+| 暫停／恢復交易 | `/tpex_spendi_today`＋`/tpex_spendi_history` | DateOfSuspendedTrading/**DateOfResumedTrading** 等 8 欄 | today 即時＋**history 372 筆** |
+| 變更交易/管理股票/停止交易 | `/tpex_cmode` | AlteredTrading/**ManagedStock**/**SuspensionOfTrading**/FinancialAnnouncements | 現況（20 筆） |
+| 當沖暫停 | `/tpex_intraday_trading_pre`＋`_his` | fetch_split_schedule.py 已在用 | 有 |
+
+**來源缺口**：TPEx 終止上櫃無專用端點（官網頁或母體差偵測）；合併走 `t187ap04_L` 重大訊息；代號變更以母體 sym 成對消失/出現偵測＋`t187ap03_L` 比對；**pending→done 收斂缺口**（watchdog `resume_date_missed()` 有通知無收斂——00662 復牌 3 週仍 pending）。
+
+**registry parity 實測**：corporate-actions.json 33 筆 ↔ stocks.json 內嵌 corporate_action 逐筆五欄位＝**31/33 一致**（0053、2431 內嵌落後 registry，根因＝registry 更新後無強制回寫快照機制，方向會反轉）。
+
+> 完整盤點：PR #90 計畫文件 `docs/plans/corporate-actions-security-lifecycle.md` §2.6；GitHub 網頁版：`mklab-stock-sources.html` 區塊 14（https://evanhsia-git.github.io/mklab-stock/mklab-stock-sources.html）。
+
 ---
 
 ## 七、建議架構（原指南版，供對照）
