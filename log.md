@@ -1200,3 +1200,48 @@ Ivan 問「撰寫 WIKI 時經常出現權限與缺欄位問題，未來能不能
 - 2026-12-12 05:05 [導航留痕] type=mklab 任務：2026-12-12 原始60筆缺口逐筆追蹤盤點完成（唯讀）：FIXED_VERIFIED 4（PR#107 holdings）/ NATURALLY_RESOLVED 42（NAV例行回補）/ RULE_CHANGED_NOT_FIXED 1（snapshot）/ STILL_OPEN 10 / BLOCKED 0 / N/A_VERIFIED 3（SEC下市）。結果寫入 PR#106 plan 文件附錄（head 217e8f8b8）與 PR body。#32-#100 對原始60直接修復0筆。P0=snapshot unknown4靜默除註冊。；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
 
 - 2026-12-12 05:27 [導航留痕] type=mklab 任務：PR #106 補強完成（HEAD fd7df9216）：00419A 降級 PARTIALLY_FIXED_VERIFIED（MoneyDJ 第三方前十大+n=null，非官方）；NAV 42 維持 NATURALLY_RESOLVED（原始定義=MISSING_DATASET_ENTRY 已解），12-07 歷史缺列 42/42 列 G-NAV-HIST 治理項；統計 FIXED 3/PARTIALLY 1/NAT 42/RULE 1/STILL 10/NOT_APP 3 合計 60。unknown 4 檔核實：6806 森崴能源 MOPS 下櫃 2026-06-22 吻合；2867 三商壽媒體報導下市待官方原文；00793B/00847B 未查得官方證據。gap 消失主因 PR#100 emit 條件+2431 停牌排除（RULE_CHANGED）。2431 減資停牌 12-03、復牌 12-14 重驗三條件。下一階段：第一批 A TWIIE/F BFIAMU（先驗證）→ B+C 009830 holdings/fees → D 00682U 87 逐日；第二批 E 指數其餘 → F 治理（退場規則待裁決）。僅改 PR106 文件+body，未動正式資料，維持 Draft。；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-12 06:18 [導航留痕] type=mklab 任務：PR#106 第一階段實作：NEEDS_REVIEW 治理 + 00682U disposition；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-12 06:34 [導航留痕] type=mklab 任務：PR#117 第二輪補強：00682U 官方證據追溯＋main 同步；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-12 07:11 [導航留痕] type=mklab 任務：PR #117 第三輪最小範圍補強：close_raw/trades/value/endpoint 語意驗證；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-12 07:18 [導航留痕] type=mklab 任務：PR #117 第三輪完成（HEAD d71c88451）：close_raw 僅接受 '--'/'—' 標記（移除 float 反推）、volume/trades type-is-int＋分類一致性、value 列必要＋格式/合理性、endpoint urlparse 嚴格白名單；測試 167/167＋新增30負向、QA ALLOW、CI qa-gate 3m4s pass；合法87筆29+58不變、正式資料零變動、OPEN/Draft 等審查；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-12 08:18 [導航留痕] type=mklab 任務：Batch 1（PR-7~9 測試整併第一批）第二輪修正與驗收：Harness.add_testcases unittest 語意嚴格化、暫存清理、重複 import、覆蓋對照；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-12 08:41 [導航留痕] type=mklab 任務：Batch 1 PR-7~9 完成（PR #118 Draft, HEAD 72d9a0ce0）：Harness.add_testcases 語意嚴格化（SKIP/xfail/unexpected 不記 PASS、setUpClass 顯式驅動、subTest 全列）、zip 版 extend 回歸已修（main 2/3元組相容）、EndToEnd TemporaryDirectory 零洩漏、重複 import 與 with-open 清理、run_all 分類同步3刪檔；72/22/36/275、run_all 23/23、CI qa-gate+build pass、data/ 零變動；註：--list 23檔（現行基底26-3，zip 說明21係舊基底漂移）；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-12 09:49 [導航留痕] type=mklab 任務：Batch 2（PR-10~12）第二輪審查與低風險修正：A watchdog+mi_freshness 整併、B database_audit+db_quality（mkdtemp/模組狀態/reload 污染修正）、C telegram 與 futures scope 評估分離、FAIL/SKIP 語意釐清；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-12 10:04 [導航留痕] type=mklab 任務：Batch2 收尾：A watchdog 併入 mi 全6類67項(171全過,修中段 unittest.main 提早exit掩蓋62項)；B database_audit 併入 db_quality 44項(211全過,TemporaryDirectory+addCleanup 還原 q 三變數,移除 reload)；C 不整併保留分離。ZIP 基底107舊版 vs main 167 項，深漂移嚴禁盲套。；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-12 10:36 [導航留痕] type=mklab 任務：Batch3（PR-14-13）任務啟動：解壓 BATCH-3-PR-14-13.zip，先盤基底漂移與測試整併方案；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-12 10:50 [導航留痕] type=mklab 任務：Batch3 PR-14~13 完成：PR #120 Draft（head 91fe0bc6b，base main d3451575a）。mklab-core 新增 _test 匯出+typeof 守衛、test_frontend(61)+test_valuation(20)→test_js(81) 名稱集合一致、本機 run_all 20/20 + qa-gate 過、CI qa-gate pass。瀏覽器驗證需注意 base-href /mklab-stock/ 前綴，本機須從父目錄 serve。；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-12 11:00 [導航留痕] type=mklab 任務：Batch3 PR-13~14 最終驗收完成（PR #120 Draft, HEAD 91fe0bc6b）：探針重跑舊套件 61+20 與新 test_js 81 名稱集合完全一致、估值數字字面 47/47、_js.js 沙箱 window===globalThis 且 fetch 預設 fail-closed、_test 僅測試消費且生產無枚舉、瀏覽器三頁（index/industry/portfolio）Console 攔截零錯誤、本機 run_all 20/20+655案、qa-gate EXIT0、CI qa-gate pass。盤點：PR-6 無獨立紀錄（疑跳號）；殘留 regex 僅 screener 內嵌與欄位設定靜態檢查（規格保留）；PR-15 拆 known_errors 建議續緩。待 Ivan 核准合併 #120。；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-12 11:38 [導航留痕] type=mklab 任務：PR#106 同步最新 main da58ef05f 並最終驗收完成（Draft, HEAD 5be33af72）：merge 非 force 同步（908c354db）＋驗收修正。實測 gaps 最新 304（open15/pending289/suspended0，tw-kline候選7,499日）、00682U 245列/87日、NAV375、fees三鍵皆無、indices五檔close null、2431 resume 12-14、data-status已同步。修正文件：§6.1母體數字(344→304取代註記)、附錄一supersession＋§B FIXED3+PARTIAL1＋序號02降級、F7 data-status同步狀態、基準SHA da58ef05f、新增附錄三 A/B/C 執行計畫（A=BFIAMU探針綁定；B=009830 holdings+fees3，B1先行；C=00682U MI_INDEX逐日+對照組雙閘；順序B1→A→B2→C）。僅改計畫Markdown一檔，未動正式JSON/程式/排程；CI build-check pass（docs-only，qa-gate路徑未觸發）、PR MERGEABLE。待 Ivan 核准合併與第一批授權。；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-12 12:45 [導航留痕] type=mklab 任務：PDF 辨識能力改善評估：盤點 pypdf/pdftotext/Pillow、評估 Tesseract/OCRmyPDF/Docling，僅評估測試不改正式系統；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-12 13:00 [導航留痕] type=mklab 任務：輕量 PDF 架構定案＋B1 費率核實：Tesseract 保留/OCRmyPDF+Ghostscript 評估卸載；B1 00421A/00422A/009830 核實；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-12 13:22 [導航留痕] type=mklab 任務：B1完成 PR#121 Draft：00421A/00422A 經理0.6%/保管0.12%（官方DM p4，CID缺字→OCR複核一致）；009830 經理0.65%固定/保管門檻0.15%(≤100億)/0.12%(>100億) aum_threshold，來源 ctbcinvestments.com.tw/Etf/00724888/Info（正確域名非 ctbcasset）；環境留Tesseract、卸OCRmyPDF/Ghostscript；QA gate 本地275/275＋CI pass；舊臨時分支 fix/b1-evidence 已刪(2500e085e)；輕量PDF架構寫入 docs §2.7.10；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-12 13:28 [導航留痕] type=mklab 任務：PR#121 最後驗收：009830 保管費100億級距邊界測試(99.99/100/100.01)、aum.as_of vs effective_fee.as_of 語義、OCR 峰值記憶體與逾時保護；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-12 13:38 [導航留痕] type=mklab 任務：PR#121 最後驗收完成（HEAD 7d031d7d8，Draft/OPEN/MERGEABLE）：009830 邊界 99.99/100→0.15%、100.01→0.12% 已整合既有測試檔並實跑通過；日期語義定案 aum.as_of=AUM觀察日、effective_fee.as_of=套算日（非生效日，無程式讀取，source_date 維持 null），註解寫入 etf_fee_rules docstring；OCR 單頁實測 85s/峰值225MB、timeout 180 保護、無殘留程序，紀錄入 docs §2.7.10；QA 本地275/275＋CI qa-gate pass；未合併未部署待核准；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-12 14:02 [導航留痕] type=mklab 任務：A/B2/C 唯讀盤點與執行規劃：A 原始需求還原、009830 holdings 官方來源、00682U 87日缺口；不動 B1、不改正式資料；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-12 14:05 [導航留痕] type=mklab 任務：A/B2/C 唯讀盤點完成：C 00682U 87日已核實 resolved(PR#106任務D，DB計畫文件落後)；B2 009830 fetch_ctbc JSON管線齊備僅待官方公告、免OCR；A ^TWIIE/^TWIIF Yahoo已404、BFIAMU無收盤欄(3523494c3回補值量級異常)。全程唯讀零修改，B1 12-14觀察排程保持；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-12 14:48 [導航留痕] type=mklab 任務：A 階段：TWSE MI_INDEX type=IND 官方收盤來源驗證（唯讀探查，不改程式、不改資料）；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-12 14:53 [導航留痕] type=mklab 任務：A 驗證完成：MI_INDEX type=IND 三端點全通（主要/備援 byte-identical、ALLBUT0999 交叉一致），12-09/10/11 與官方 HTML 逐值吻合，漲跌點數 vs BFIAMU 逐日核對＋串接 10/10 自洽；對應 ^TWIIE=電子工業類指數 2268.16、^TWIIF=金融保險類指數 2987.35(12-11)。已寫 wiki market-data-sources 新節＋repo mklab-stock-sources.html 新列（未 commit）。待核准：chg_20d 歷史來源定案後才接線；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-12 15:56 [導航留痕] type=mklab 任務：PR #122 上線前第二輪唯讀品質審查：A 官方API／B 20D語意／C 21日取得／D 舊資料來源標示／E 異常值／F 全專案回歸；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+## [2026-12-12 21:00:39] lint | 0 dir_perm_fixed, 15 file_perm_fixed, 0 group_fixed | 1 missing_fields | 2 large_pages | 1 orphans | 133 stale_pages

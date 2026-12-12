@@ -192,6 +192,25 @@ mklab-stock（GitHub-Native 股市儀表板）使用的全部資料來源與自�
 
 **資料誠信紅線（2026-11-23 Ivan 指示，永久）**：① 禁止 verify=False 進正式流程——憑證鏈不完整時補中繼組自訂 CA bundle（大華銀已照此落地：secure.globalsign.net 鏡像取 R46 中繼，bundle 存 repo skills/data/certs/uobam-bundle.pem） ② 不繞過 WAF 403／授權 401（不逆向 client id）——維持 CMoney 或直接向投信索取 ③ PCF＝申贖組合非完整持股，一律標 PCF＋涵蓋率 ④ 正式數字需獨立核對（投信公告或 TWSE 申贖檔）才標 official（TWSE ETFPCF 端點參數待探，列待辦）⑤ 域名/端點無法確認時請用戶提供，不以猜測替代
 
+### 台股分類指數官方收盤：MI_INDEX type=IND（2026-12-12 實測，免 key）
+
+TWSE `BFIAMU`（分類指數日成交量值）欄位僅 [分類指數名稱, 成交股數, 成交金額, 成交筆數, **漲跌指數**]——**無收盤欄**（2026-11-27 的 1,685,421 回補量級錯誤即誤填漲跌/量值欄，當週即被覆寫失效）。真收盤走 MI_INDEX 指數表：
+
+| 項目 | 內容 |
+|---|---|
+| 主要端點 | `https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date=YYYYMMDD&type=IND` |
+| 備援端點 | `https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=YYYYMMDD&type=IND&response=json`（12-09/10/11 三日與主要端點回傳 byte-identical） |
+| 官方頁 | `https://www.twse.com.tw/exchangeReport/MI_INDEX?response=html&type=IND&date=YYYYMMDD` |
+| 頂層結構 | keys=`[tables, type, params, stat, notes, date]`；目標在 `tables[0]`「價格指數(臺灣證券交易所)」；`stat='OK'` |
+| 欄位 | `[指數, 收盤指數, 漲跌(+/-), 漲跌點數, 漲跌百分比(%), 特殊處理註記]`——收盤指數與漲跌點數為**不同欄** |
+| 解析 | 收盤指數去逗號即真收盤；漲跌點數為絕對值，符號在 `漲跌(+/-)`（JSON 內含 `<p style='color:green'>-</p>` 須剝 HTML）或 `漲跌百分比(%)` 正負；`prev_close = 收盤 − 帶號點數` |
+| 對應關係 | `^TWIIE` ↔ **電子工業類指數**、`^TWIIF` ↔ **金融保險類指數**（MKLAB 顯示名「電子指數/金融指數」為舊雅虎名，官方正式名以上述為準） |
+| 身分核對（不靠名稱相似） | MI_INDEX 漲跌點數與 BFIAMU 漲跌指數絕對值逐日精確一致（2026-12-11：電子 138.08、金融 87.51）；收盤序列串接 `close[t]−close[t-1]==漲跌點數[t]` 10/10 通過（12-04→12-11 六日）；量級比加權指數 0.0616/0.0811（三日皆在 0.01–1.0 帶先前誤填的 1,685,421 為 91 倍） |
+| 三日實證 | 12-11 電子 2,268.16 / 金融 2,987.35；12-10 2,406.24 / 3,074.86；12-09 2,396.48 / 3,045.90——與官方 HTML 頁逐值完全一致；深歷史 20261116、20261113、20261016 皆可取（chg_20d 歷史回補可行；`data/indices-history` 現僅 7 檔且兩指數恆 null） |
+| 陷阱（fail-closed 要點） | ①`tables[3]` 是**報酬指數**：電子工業類報酬指數 4,700.27 ≠ 價格指數 2,268.16——須精確名稱比對，禁子字串 ②非交易日 `stat='OK'` 但 `tables[0].data` 為空（datalen=0）→ 判缺失不得只看 stat ③未來日期 `stat='查詢日期大於今日，請重新查詢!'`、`tables=[]` ④BFIAMU `day` 參數被忽略恆回最新交易日（僅當日核對可用） |
+
+接線注意（`skills/data/fetch_data.py` `run_indices()`）：現行純 yfinance 分支，`fetch_one` 回 None → `build()` 寫 null（1603–1610 行，誠實缺漏，**禁止改成保留舊值**）。官方分支須 config 驅動（來源類型＋官方名欄位）；單日查詢給不出 chg_20d——上線前須定案歷史來源（逐日抓 21 天帶 sleep 限流，或 indices-history 快照累積＋種子）並在測試斷言 chg_20d 非 None 路徑；寫入前做量級健全檢查。Yahoo `^TWIIE/^TWIIF` 已 404 下架；`^TWII` yfinance 值與官方發行量加權股價指數 12-09/10/11 精確一致（36,814.39 等），大盤維持現路即可。
+
 ## 三、四大指數替代 ETF 持股（`index-holdings` job）
 
 每月更新一次（`freq=monthly`，抓到後 25 天內自動跳過），來源依序嘗試，產出於 `data/index-holdings/*.json`：
