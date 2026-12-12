@@ -1192,3 +1192,11 @@ Ivan 問「撰寫 WIKI 時經常出現權限與缺欄位問題，未來能不能
 
 - 2026-12-11 09:04 [導航留痕] type=mklab 任務：009834/009835 補資料評估: nStock+CMoney 四網址實測；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
 ## [2026-12-11 21:00:39] lint | 0 dir_perm_fixed, 9 file_perm_fixed, 0 group_fixed | 1 missing_fields | 1 large_pages | 1 orphans | 133 stale_pages
+
+- 2026-12-11 22:42 [導航留痕] type=mklab 任務：PR115 PhaseA P0完整性+P1假日修正盤點；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-12 00:13 [導航留痕] type=mklab 任務：Phase B 交易日資料補抓閉環：唯讀盤點與 PR #114 計畫更新；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-12 05:05 [導航留痕] type=mklab 任務：2026-12-12 原始60筆缺口逐筆追蹤盤點完成（唯讀）：FIXED_VERIFIED 4（PR#107 holdings）/ NATURALLY_RESOLVED 42（NAV例行回補）/ RULE_CHANGED_NOT_FIXED 1（snapshot）/ STILL_OPEN 10 / BLOCKED 0 / N/A_VERIFIED 3（SEC下市）。結果寫入 PR#106 plan 文件附錄（head 217e8f8b8）與 PR body。#32-#100 對原始60直接修復0筆。P0=snapshot unknown4靜默除註冊。；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-12 05:27 [導航留痕] type=mklab 任務：PR #106 補強完成（HEAD fd7df9216）：00419A 降級 PARTIALLY_FIXED_VERIFIED（MoneyDJ 第三方前十大+n=null，非官方）；NAV 42 維持 NATURALLY_RESOLVED（原始定義=MISSING_DATASET_ENTRY 已解），12-07 歷史缺列 42/42 列 G-NAV-HIST 治理項；統計 FIXED 3/PARTIALLY 1/NAT 42/RULE 1/STILL 10/NOT_APP 3 合計 60。unknown 4 檔核實：6806 森崴能源 MOPS 下櫃 2026-06-22 吻合；2867 三商壽媒體報導下市待官方原文；00793B/00847B 未查得官方證據。gap 消失主因 PR#100 emit 條件+2431 停牌排除（RULE_CHANGED）。2431 減資停牌 12-03、復牌 12-14 重驗三條件。下一階段：第一批 A TWIIE/F BFIAMU（先驗證）→ B+C 009830 holdings/fees → D 00682U 87 逐日；第二批 E 指數其餘 → F 治理（退場規則待裁決）。僅改 PR106 文件+body，未動正式資料，維持 Draft。；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
