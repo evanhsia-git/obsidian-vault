@@ -1245,3 +1245,48 @@ Ivan 問「撰寫 WIKI 時經常出現權限與缺欄位問題，未來能不能
 
 - 2026-12-12 15:56 [導航留痕] type=mklab 任務：PR #122 上線前第二輪唯讀品質審查：A 官方API／B 20D語意／C 21日取得／D 舊資料來源標示／E 異常值／F 全專案回歸；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
 ## [2026-12-12 21:00:39] lint | 0 dir_perm_fixed, 15 file_perm_fixed, 0 group_fixed | 1 missing_fields | 2 large_pages | 1 orphans | 133 stale_pages
+
+- 2026-12-12 22:40 [導航留痕] type=mklab 任務：PR #122 第三輪補強完成（2026-12-12）：備援端點改依解析結果啟動（stat異常/缺表/空表亦備援，單一成功不覆蓋）、meta.source 改逐檔 fresh/stale/missing 五情境、新增 TwseSectorRound3Tests 15 項行為測試（84 全過）；真實 API 直連與備援結果一致；QA Gate 275/275 + CI qa-gate/build-check pass；HEAD 011a4352a，停 Draft/OPEN 待 Ivan 最終授權。main 未變、B1 未觸及。；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-13 00:00 [導航留痕] type=mklab 任務：PR #122 最終補強完成（2026-12-12）：新增 test_r3_16 stale+missing 測試（電子沿用保留 as_of/source、金融 missing 全 null 未誤標 stale）；meta.source 新增 stale+missing 描述分支（原文案未揭露無資料一檔，RED 實證）；Pyright 兩類提示修正（re.search assert 非 None、exclude 改傳 frozenset，CLI 16→13、目標 3 項清除）。85/85+106/106+QA Gate 275/275，CI qa-gate/build-check pass@7ded69b51，停 OPEN/Draft/MERGEABLE 待 Ivan 審查。main 未變、B1 未觸及。；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-13 00:39 [導航留痕] type=mklab 任務：PR#122已合併(bddd4082); 盤點新QA gate重構diff(2277行)是否可套用/通過；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-13 00:53 [導航留痕] type=mklab 任務：QA gate重構開PR#123(refactor/qa-gate@bdb0f03d):盤點78項同名/0err/verdict過/275回歸過,CI qa-gate+build pass;待Ivan審查合併；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-13 00:54 [導航留痕] type=mklab 任務：第二輪qa_gate.py審查: P0 syntax/import-ok分離、apply_recovery安全、harness相容、verdict契約;P1 CSS/DataTable/Schema/HTML-JS;更新PR#123；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-13 03:53 [導航留痕] type=mklab 任務：PR #123 最後安全補強: _atomic_write mkstemp + import probe audit hook 補強 + PR 整理驗收；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-13 04:06 [導航留痕] type=mklab 任務：PR #123 第三輪最終安全補強完成(HEAD a355fef71, Draft/OPEN/MERGEABLE): _atomic_write 改 mkstemp 唯一暫存(target.parent,O_EXCL)阻預植 symlink 劫持+例外清理+os.replace; 探針 audit hook 補擋 os.remove/unlink/rename/mkdir/rmdir/chmod/chown/lchmod/link/symlink/truncate/mknod/utime + fork/forkpty/exec/spawn 前綴,註解明示非完整沙箱限制; RED 11 FAIL→GREEN known_errors 308/308, --gate allow_deploy=True, CI qa-gate run 49064587258 success 20/20 693案; 已 merge origin/main 3c89bf108 同步, PR diff 僅3檔, 正式資料零變動, body 數字/SHA 已同步; 待 Ivan 核准合併；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-13 06:25 [導航留痕] type=mklab 任務：PR #123 mergeable=false 原因確認: main 於 2026-12-13 05:06-05:23Z 前進 4 data commits 後 GitHub 非同步重算 mergeability 視窗短暫 false/null, 現 REST mergeable=true mergeable_state=clean + GraphQL MERGEABLE/CLEAN 連續 4 次輪詢穩定, 無衝突(前進僅 4 data 檔不重疊 PR 3 檔)、無 reviews、無 rulesets、checks 全 SUCCESS; 零修改處理, head 維持 a355fef71, 停 Draft/OPEN 待核准；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-13 07:27 [導航留痕] type=mklab 任務：Branch 五日清理執行: 遠端 20->18; 刪除 agent-chatgpt-futures-etf-backfill(ba4d81951,內容已在main) + agent-chatgpt-etf-batch1c-p0-20261204(2dbe72d15,NAV/holdings修正已在main); restore-a3a911d(ab66a35ff)改名 backup-2026-07-24 同SHA遷移完成; 保留未整合修復: fix-digest(digest 20261201修正41540.04未進main,main仍41252.01)+etf-meta-manual(integrate/manual欄位未進main dividend_freq=0)+hermes-fees(docs/test未進main)+data-quality(待裁示); Dec8四分支建立日期無法可靠證明>5天保留; OPEN PR 5全正常, main f7540d2fe不變, 本機未提交變更完整；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-13 07:44 [導航留痕] type=mklab 任務：第四階段完成: 建4歷史backup(12-03 digest-pollution 6cb1153e0/etf-meta-manual 028937d19/pr-integration 7ddccf791, 12-05 etf-fees-ssot fb04675b2) SHA全一致來源保留; Digest污染 TWSE MI_INDEX官方核驗 11-30=41119.55/+4.61 12-01=41540.04/+1.02 12-02=41252.01/-0.69, main兩檔錯值為次日值; 全量60檔盤點 OK16/錯34/None10(守衛後); Draft PR #124 fix/digest-20261130-1201-index(a94970bbe)修2digest+rss, --gate allow_deploy=True, CI queued中; main f7540d2fe未動, 本機未提交變更完整；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-13 08:54 [導航留痕] type=mklab 任務：Digest歷史32盤點: main 1395456aa(PR124已合併); 60檔TWSE MI_INDEX全核驗 OK18/SHIFT_NEXT16/SHIFT_PREV12/OTHER4(09-22,11-24,11-27,12-11)/None10; Draft PR #125(40826ae2d)修28 shift確認檔+RSS13 item同步, --gate allow_deploy=True, Actions qa-gate+build-check SUCCESS, MERGEABLE待審; OTHER4與None10未處理待裁示; 本機未提交變更完整；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-13 09:45 [導航留痕] type=mklab 任務：PR125正式合併完成: merge commit c354da675 (一般merge, 核准head 40826ae2d), main=1395456aa->c354da675; 29檔與核准清單一致 tree identical; Actions qa-gate/github-pages/telegram-notify SUCCESS (build-check為PR階段SUCCESS, push main未觸發); Pages線上驗證: digest JSON抽樣6檔(09-16/10-22/11-19/11-26/11-30/12-01)與TWSE官方一致, RSS 13同步item一致; RSS剩餘不符5項=既有未處理(OTHER 11-24/11-27/12-11 + None 12-02/12-10 RSS舊快照值); branching未刪；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-13 09:51 [導航留痕] type=mklab 任務：4筆OTHER根因調查(唯讀): 基準main c354da675, TWSE今日重查全序列60交易日; 09-22=indices as_of 09-23 NEXT混入+prev bar跳09-22(47718.84)資料洞(git f08e3a5f3快照證據)已確認; 11-24=indices as_of 11-23 PREV(36811.89/+2.16恰11-23官方對), 先前OTHER因11-23無digest檔 已確認; 11-27=原正確(5f2d71e66)被Dec1盤中重生覆寫(9bb1054ff, indices as_of 12-01盤中41593.02) 已確認; 12-11=守衛後殘餘: indices 12-11 10:56台北盤中抓取(68914b00d) bar標籤日期對但值未定稿36746.03, 守衛只比標籤放行, 後續定稿36814.39未回寫digest 已確認; 共通: yfinance抓^TWII無定稿檢查+build_digest覆寫歷史檔+tw-stock/global-market parallel無needs; 無TZ轉換bug; 建議: 資料回補單一PR(4檔+RSS3)+程式加固另案; 未修未開PR；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-13 09:59 [導航留痕] type=mklab 任務：4筆OTHER回補執行(核准): 基準main c354da675確認, TWSE執行時重查4日官方值比對表列值, 範圍僅4檔market兩欄+RSS3 item description, 程式加固不做, 建立Draft PR停等核准；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-13 10:07 [導航留痕] type=mklab 任務：PR126 Draft建立: fix/digest-other-backfill head 19b101c32, 4筆OTHER回補(09-22/11-24/11-27/12-11)+RSS3同步, 5檔僅核准欄位, qa_gate本地+Actions qa-gate/build-check全綠, MERGEABLE/Draft停等核准; main仍c354da675未動; 本機未提交檔保留; 程式加固未做另案；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-13 11:43 [導航留痕] type=mklab 任務：watchdog PR1#129+PR2#130 Draft雙開: 基準main 56b619c76先跑基準(qa_gate passed/watchdog171); PR1 head78d7f756b pages改deployments API取最新success sha(實測glob MATCH main) 176測試+本地qa過+Actions全綠; PR2 head00e553ea7疊PR1: 路徑參數化旗標>env>預設/pgrep移除(fail-closed保留)/watchdog.yml台北18:30工作日check/異常才telegram_notify 181測試+本地qa過; PR2無CI因qa-gate PR trigger僅main base需PR1合併後rebase; Hermes停用job已封存註記維持停用(jobs.json備份bak-20261213); 兩PR皆未合併待核准；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-13 12:12 [導航留痕] type=mklab 任務：watchdog步驟1-3: PR129已合併(merge40aa6658); PR130 rebase至main單commit ad014844d CI綠181測試通過; 步驟3休市日aware已commit fff444e84(TWSE holidaySchedule官方端點實查2026為主+trade-calendar備援+雙缺漏MONITORING降級,三案例測試齊)本地187 passed+qa_gate過+實連TWSE calendar_unknown=false, 但Actions qa-gate fail僅test_h5(REPO=/root/mklab-stock寫死路徑CI不存在)產品碼無誤; 依停止條件停下回報待核准修test_h5; 步驟4 Telegram e2e與步驟5 Email(僅GH內建失敗通知,watchdog.yml無email步驟)待Ivan確認；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-13 12:48 [導航留痕] type=mklab 任務：watchdog步驟4-6完成: Ivan確認Telegram測試訊息收到; 步驟5經指示放棄; test_h5修正REPO指向checkout根目錄(commit 5017dc78c)187測試過+CI全綠; PR130已合併 merge commit 305653a9c2(Ready後sha守衛合併); watchdog.yml已在main, 首見排程執行待2026-12-14(一)台北18:30, 未手動dispatch(步驟五放棄); PR描述已補步驟三休市日章節；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-13 12:52 [導航留痕] type=mklab 任務：MKLAB整體架構草案第二版修訂(唯讀): 五決策納入/308vs69-70統計核對/狀態頁整合/Actions重試規則/Pages 13頁SmokeTest; 以最新main SHA盤點, 不改碼不建檔待審核；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-13 12:54 [導航留痕] type=mklab 任務：架構草案第二版交付(唯讀): 基準main 305653a9c; QA統計實證: 契約70(67固定+3條件式,required12,ci_qa_verdict v2.2) vs ARCHIVE/README舊值69為整合前文件; 實跑qa_gate掃描78列(65PASS/10WARN含Data動態拆分/3MANUAL); 308全文無宣稱出處標待確認(最近候選test_known_errors靜態check()307次僅供參); 13功能頁=mklab-stock-*.html(+index根頁共14URL); 重試現況daily-update retry-or-report僅1次立即重觸發+telegram_notify內建3次暫時性重試; 狀態頁已是資料庫管理中心唯讀頁無網站健康分區/PWA未具備; 五決策全納入待Ivan審核；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-13 13:07 [導航留痕] type=mklab 任務：PR103 Schema契約治理Phase2啟動: 確認main/PR105/PR103狀態盤點stocks型別契約缺口, 目標Draft PR不合併；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-13 13:31 [導航留痕] type=mklab 任務：PR103 Phase2完成Draft: PR131(feat/schema-phase2-stocks-types@e33543000,base main 305653a9c) master.schema型別契約(census75欄)+qa_gate _validate_stocks_schema fail-closed+8測試(46 passed), 正式stocks驗證0錯SHA未變, QA掃描ALLOW; CI qa-gate+build-check全綠(本地known_errors逾時為既有慢環境問題CI已證通過); 停Draft待Ivan核准合併, Phase3評估待Phase2合併後；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+## [2026-12-13 21:00:53] lint | 0 dir_perm_fixed, 8 file_perm_fixed, 0 group_fixed | 1 missing_fields | 2 large_pages | 1 orphans | 133 stale_pages
