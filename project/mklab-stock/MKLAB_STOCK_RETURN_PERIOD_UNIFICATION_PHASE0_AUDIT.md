@@ -1,3 +1,13 @@
+---
+title: "全站漲跌幅期間統一與跨市場交易日補足——Phase 0 唯讀盤點報告"
+summary: "MKLAB-STOCK 全站漲跌幅期間統一 Phase 0 唯讀盤點：三套計算系統、五種命名、兩種口徑，並列出 180D→126D 遷移清單與風險決策項。"
+type: report
+status: active
+tags: [stock, data, finance]
+created: 2026-12-09
+updated: 2026-12-14
+---
+
 # MKLAB_STOCK_RETURN_PERIOD_UNIFICATION_PHASE0_AUDIT.md
 # 全站漲跌幅期間統一與跨市場交易日補足——Phase 0 唯讀盤點報告
 

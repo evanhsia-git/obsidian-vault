@@ -5,7 +5,7 @@ type: index
 status: active
 tags: [pkm]
 created: 2026-07-21
-updated: 2026-07-26
+updated: 2026-12-14
 summary: "索引所有專案相關筆記與資源，提供快速導航。"
 ---
 # 專案索引
@@ -29,3 +29,4 @@ summary: "索引所有專案相關筆記與資源，提供快速導航。"
 - [[project/mklab-stock/mklab-stock-v1]]
 - [[project/mklab-stock/mklab-stock-v2-100個功能]]
 - [[project/mklab-stock/mklab-stock-v3]]
+- [[project/mklab-stock/MKLAB_STOCK_RETURN_PERIOD_UNIFICATION_PHASE0_AUDIT|MKLAB-STOCK 漲跌幅期間統一 Phase 0 盤點報告]]

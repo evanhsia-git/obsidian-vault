@@ -1290,3 +1290,15 @@ Ivan 問「撰寫 WIKI 時經常出現權限與缺欄位問題，未來能不能
 
 - 2026-12-13 13:31 [導航留痕] type=mklab 任務：PR103 Phase2完成Draft: PR131(feat/schema-phase2-stocks-types@e33543000,base main 305653a9c) master.schema型別契約(census75欄)+qa_gate _validate_stocks_schema fail-closed+8測試(46 passed), 正式stocks驗證0錯SHA未變, QA掃描ALLOW; CI qa-gate+build-check全綠(本地known_errors逾時為既有慢環境問題CI已證通過); 停Draft待Ivan核准合併, Phase3評估待Phase2合併後；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
 ## [2026-12-13 21:00:53] lint | 0 dir_perm_fixed, 8 file_perm_fixed, 0 group_fixed | 1 missing_fields | 2 large_pages | 1 orphans | 133 stale_pages
+## [2026-12-14 04:07:44] lint | 0 dir_perm_fixed, 6 file_perm_fixed, 0 group_fixed | 2 large_pages | 1 orphans | 133 stale_pages
+
+- 2026-12-14 06:24 [導航留痕] type=general 任務：盤點孤立頁與過期頁處理方案；讀取頁：schema.md, policy.md, index.md
+
+- 2026-12-14 10:47 [導航留痕] type=mklab 任務：Phase B1 GitHub Actions 排程可靠性改善：第一階段唯讀診斷；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-14 12:46 [導航留痕] type=mklab 任務：TWSE MI_INDEX type=00 vs ALLBUT0999 官方端點核實；檢查 official-no-close 登錄語意；Draft PR；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-14 12:50 [導航留痕] type=mklab 任務：TWSE MI_INDEX type=00 vs ALLBUT0999 核實任務；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-14 13:15 [導航留痕] type=mklab 任務：MKLAB 官方資料缺口：VPS 原始來源查核任務；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+## [2026-12-14 21:00:54] lint | 2 large_pages | 132 stale_pages
