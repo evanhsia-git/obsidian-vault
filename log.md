@@ -1302,3 +1302,8 @@ Ivan 問「撰寫 WIKI 時經常出現權限與缺欄位問題，未來能不能
 
 - 2026-12-14 13:15 [導航留痕] type=mklab 任務：MKLAB 官方資料缺口：VPS 原始來源查核任務；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
 ## [2026-12-14 21:00:54] lint | 2 large_pages | 132 stale_pages
+
+- 2026-12-15 11:53 [導航留痕] type=mklab 任務：MKLAB daily-update 排程提前觸發問題－第二輪獨立診斷；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+
+- 2026-12-15 13:10 [導航留痕] type=mklab 任務：MKLAB 排程漏跑監控 P1 唯讀補充取證；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
+## [2026-12-15 21:00:58] lint | 0 dir_perm_fixed, 10 file_perm_fixed, 0 group_fixed | 2 large_pages | 132 stale_pages
