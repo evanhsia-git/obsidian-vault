@@ -1308,3 +1308,4 @@ Ivan 問「撰寫 WIKI 時經常出現權限與缺欄位問題，未來能不能
 - 2026-12-15 13:10 [導航留痕] type=mklab 任務：MKLAB 排程漏跑監控 P1 唯讀補充取證；讀取頁：schema.md, policy.md, resources/market-data-sources.md, project/mklab-stock/mklab-stock-dev.md
 ## [2026-12-15 21:00:58] lint | 0 dir_perm_fixed, 10 file_perm_fixed, 0 group_fixed | 2 large_pages | 132 stale_pages
 ## [2026-12-16 21:00:53] lint | 0 dir_perm_fixed, 6 file_perm_fixed, 0 group_fixed | 2 large_pages | 132 stale_pages
+## [2026-12-17 21:00:53] lint | 0 dir_perm_fixed, 6 file_perm_fixed, 0 group_fixed | 2 large_pages | 132 stale_pages
